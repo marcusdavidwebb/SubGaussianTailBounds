@@ -494,9 +494,17 @@ import SingularValueBounds.UnitLower.MidTables.Group17
 import SingularValueBounds.UnitLower.MidTables.Group18
 import SingularValueBounds.UnitLower.MiddleTable
 import SingularValueBounds.UnitLower.Result
+import SingularValueBounds.GeneralUpper.MeanHolder
+import SingularValueBounds.GeneralUpper.MeanReduction
+import SingularValueBounds.GeneralUpper.MeanFinite
+import SingularValueBounds.GeneralUpper.MeanBands
+import SingularValueBounds.GeneralUpper.MeanRectangle
+import SingularValueBounds.GeneralUpper.MeanCover
 import SingularValueBounds.GeneralUpper.MomSpectral
 import SingularValueBounds.GeneralUpper.MomCurveData
 import SingularValueBounds.GeneralUpper.MomCoverageShape
+import SingularValueBounds.GeneralUpper.MeanTop
+import SingularValueBounds.GeneralUpper.MeanLarge
 import SingularValueBounds.Canonical.ImprovedUnit
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
