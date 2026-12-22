@@ -438,6 +438,9 @@ import SingularValueBounds.UnitLower.Rational
 import SingularValueBounds.UnitLower.Rows
 import SingularValueBounds.UnitLower.Slack
 import SingularValueBounds.UnitLower.Uniform
+import SingularValueBounds.GeneralUpper.CurveCertificate
+import SingularValueBounds.GeneralUpper.CurveEndpoint
+import SingularValueBounds.GeneralUpper.CurveEvidence
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
