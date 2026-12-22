@@ -192,43 +192,5 @@ lemma constantCost_nonempty {R : Matrix ι ι ℝ} (hR : R.PosDef) (K w : ℝ)
     ((constantCost_tendsto hR K w).eventually_lt_const hb)).exists
   exact ⟨x, hx, hcost.le⟩
 
-def constantCorrection (K w b : ℝ) (R : Matrix ι ι ℝ) : ℝ :=
-  leastCorrection (fun x => regularityCost K w (outwardResolvent R x)) b
-
-theorem constantCorrection_spec {R : Matrix ι ι ℝ} (hR : R.PosDef)
-    (K : ℝ) {w b : ℝ} (hb : 0 < b) :
-    0 ≤ constantCorrection K w b R ∧
-      regularityCost K w (outwardResolvent R (constantCorrection K w b R)) ≤ b :=
-  leastCorrection_mem (constantCost_continuous hR K w) (constantCost_nonempty hR K w hb)
-
-theorem constantCorrection_le_iff [Nonempty ι] {R : Matrix ι ι ℝ} (hR : R.PosDef)
-    (K : ℝ) {w b x : ℝ} (hw : 0 ≤ w) (hb : 0 < b) :
-    constantCorrection K w b R ≤ x ↔
-      0 ≤ x ∧ regularityCost K w (outwardResolvent R x) ≤ b :=
-  leastCorrection_le_iff (constantCost_continuous hR K w) (constantCost_antitone hR K hw)
-    (constantCost_nonempty hR K w hb)
-
-set_option maxHeartbeats 800000 in
-theorem measurable_constantCorrection [Nonempty ι] (K : ℝ) {w b : ℝ} (hw : 0 ≤ w) (hb : 0 < b) :
-    Measurable (fun R : {R : Matrix ι ι ℝ // R.PosDef} => constantCorrection K w b R.1) := by
-  apply measurable_of_Iic
-  intro x
-  have hc : Measurable (fun R : {R : Matrix ι ι ℝ // R.PosDef} =>
-      regularityCost K w (outwardResolvent R.1 x)) := by
-    have ho : Measurable (fun R : {R : Matrix ι ι ℝ // R.PosDef} => outwardResolvent R.1 x) := by
-      change Measurable (fun R : {R : Matrix ι ι ℝ // R.PosDef} => (R.1⁻¹ + x • (1 : Matrix ι ι ℝ))⁻¹)
-      apply measurable_matrix_inverse.comp
-      exact (measurable_matrix_inverse.comp measurable_subtype_coe).add measurable_const
-    exact (measurable_const.mul ((show Continuous (fun M : Matrix ι ι ℝ => Matrix.trace M) by
-      fun_prop).measurable.comp ho)).add (measurable_const.mul (continuous_frobenius.measurable.comp ho))
-  have heq : (fun R : {R : Matrix ι ι ℝ // R.PosDef} => constantCorrection K w b R.1) ⁻¹' Iic x =
-      {R | 0 ≤ x ∧ regularityCost K w (outwardResolvent R.1 x) ≤ b} := by
-    ext R
-    exact constantCorrection_le_iff R.2 K hw hb
-  rw [heq]
-  by_cases hx : 0 ≤ x
-  · simpa only [hx, true_and] using measurableSet_le hc measurable_const
-  · simp only [hx, false_and, Set.setOf_false, MeasurableSet.empty]
-
 end
 end SingularValueBounds.KL

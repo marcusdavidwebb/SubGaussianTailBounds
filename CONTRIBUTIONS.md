@@ -29,11 +29,14 @@ Marcus Webb supplied this historical account.
 
 > Marcus Webb directed Codex GPT-6.3 Astra throughout the development of the improved bounds and their Lean formalisation.
 
-In this contribution Codex adapted supplied arguments and Lean sources.
-A GPT-6.2 Sol worker separated the unit upper proof from the previous
-two-sided result. GPT-6.3 Astra workers developed the general upper estimates
-and the lower determinant argument. The lead developed the compressed shift
-identity, integrated the proofs and checked the verifier changes. Lean checks
-proof terms. Python and C++ support numerical exploration and reproducibility,
-and Wolfram helped check algebra. These tools supply no trusted numerical
-premises. This record implies no human review or new claim of priority.
+In this run Codex adapted supplied arguments and Lean sources. A GPT-6.2 Sol
+worker separated the unit upper proof, developed the general upper barrier
+and moment estimates, and proved lower spectral and moment bounds.
+GPT-6.3 Astra workers developed the unit lower proof, general upper mean
+bounds, lower entropy and support estimates, and reviewed the integration.
+The lead developed the compressed shift identity, integrated trace budget,
+Gaussian recurrence, affine coverage and verifier changes, and coordinated
+the builds and replay. Lean checked proof terms. C++ and Python supported
+witness search, and Python regenerates the tables. Wolfram assisted with
+algebra and Lean search tools located declarations. No numerical oracle is
+trusted. These model reviews do not imply human review, authorship or priority.

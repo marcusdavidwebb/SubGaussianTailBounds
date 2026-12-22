@@ -99,10 +99,13 @@ project-clean builds with existing dependency artifacts from incremental checks.
 Start at [Canonical/Results.lean](SingularValueBounds/Canonical/Results.lean).
 The root statement defines the propositions and
 [Constants.lean](SingularValueBounds/Canonical/Constants.lean) supplies their exact
-rational coefficients. `Canonical/` connects imported definitions to the proof;
-`KL/Lower`, `KL/Upper` and `KL/Barrier` provide the scalar estimates and matrix
-transfer. `KL/Certificates` contains exact finite data and checking lemmas.
-Other folders supply shared scalar, matrix and concentration facts.
+rational coefficients. `Canonical/` transfers the row and spectral statements
+to the root predicates. `UnitUpper/`, `UnitLower/` and `GeneralUpper/` contain
+the corresponding one-sided proofs. `Lower/` contains the common compression
+and lower trace arguments and the general lower result. `TraceBarrier/`
+provides the correction rule. `LowerGeometry/`, `LowerEntropy/`,
+`LowerSupport/` and `LowerTable/` supply the moment, determinant and integration
+estimates. `KL/` retains shared scalar and matrix lemmas.
 
 [SingularValueBounds.lean](SingularValueBounds.lean) imports all maintained
 mathematical modules. `Verification/` and `scripts/` implement source enumeration,
@@ -116,11 +119,43 @@ the README's Lean block and constants table. The root source is not hash-pinned;
 `--check` detects drift without writing or compiling. See
 [CONTRIBUTING.md](../CONTRIBUTING.md) for proof and review requirements.
 
-To reproduce the generated numerical proof sources after editing their rational
-input data, run the three `scripts/generate_*.py` proof generators (general mean,
-endpoint entropy, polynomial certificates). Each supports `--check` for a read-only
-consistency check; CI runs those checks. Lean, rather than the generators,
-establishes their mathematical validity.
+## Numerical proof sources
+
+From the repository root run the five read-only generator checks with
+Python 3.11 or later. Omitting `--check` regenerates the corresponding
+Lean files. The generators use the standard library.
+
+```sh
+python3 -B scripts/generate_unit_lower.py --check
+python3 -B scripts/generate_general_upper.py --check
+python3 -B scripts/generate_general_upper_moments.py --check
+python3 -B scripts/generate_lower_support.py --check
+python3 -B scripts/generate_general_lower.py --check
+```
+
+The unit lower generator subdivides the intermediate parameter region.
+The general upper generators read `general_upper.json` and
+`general_upper_moments.json` in `scripts/`. The lower support generator
+reads `lower_support.txt` and constructs 708 supporting inequalities.
+The last generator uses the same support indices together with
+`general_lower.txt`, which stores the chosen affine levels, spectral
+partitions and moment proposals. This makes regeneration independent of
+the search for those proposals.
+
+For the general lower proof, 40 closed intervals cover the reciprocal
+logarithm $1/L$. Within each interval the kernel checks all 200 ranges
+of the third power sum and an adaptive partition of the variance.
+An omitted cell must contradict a proved spectral inequality. For each
+active cell Lean checks the moment bounds, the applicability of the
+selected supports and the resulting level bounds. An affine bound for
+each superlevel length works for every $(\sqrt n-1)/L$ at once.
+The continuous ramps and their integrated cost are proved in
+[Ramps.lean](SingularValueBounds/Lower/Ramps.lean) and
+[Mass.lean](SingularValueBounds/Lower/Mass.lean).
+
+The source snapshot covers the Lean and Python implementations. It does
+not include the witness text and JSON inputs, workflow, tests or rendered
+documents. Check generator reproducibility and the Git revision separately.
 
 ## Verification policy
 

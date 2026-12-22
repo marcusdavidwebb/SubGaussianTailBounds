@@ -107,41 +107,6 @@ theorem rowProcess_mgf [IsProbabilityMeasure μ]
 
 attribute [local semireducible] CorrectionRule.prepared exactShift rowGap
 
-/-- Constant-cap lower exact-shift iteration from the stated row estimates. -/
-theorem lower_process_mgf [IsProbabilityMeasure μ]
-    (X : Fin m → Ω → Fin n → ℝ) (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
-    (K : ℝ) {w ν b θ : ℝ} (hw : 0 < w) (hb : 0 < b) (hθ : θ < 0)
-    (hrow : ∀ i, LowerRowEstimate μ (X i) K w ν) (R₀ : PositiveResolvent (Fin n)) :
-    Integrable (fun ω => Real.exp (θ*(1+b)*
-      (rowProcess (constantCorrectionRule K hw.le hb) false R₀ X m ω).shifts)) μ ∧
-      (∫ ω, Real.exp (θ*(1+b)*
-        (rowProcess (constantCorrectionRule K hw.le hb) false R₀ X m ω).shifts) ∂μ) ≤
-        Real.exp ((m:ℝ)*θ/(1-ν*θ)) := by
-  apply rowProcess_mgf _ false R₀ X hX hind (1+b) θ ν
-  intro i R
-  have h := hrow i ((constantCorrectionRule K hw.le hb).prepared R).1
-    ((constantCorrectionRule K hw.le hb).prepared R).2 b
-    (constantCorrectionRule_cap K hw.le hb R) hb (-θ) (neg_pos.mpr hθ)
-  simpa only [exactShift, Bool.false_eq_true, if_false, neg_neg, mul_neg, sub_eq_add_neg,
-    neg_div, neg_mul] using h
-
-/-- Constant-cap upper exact-shift iteration from the stated row estimates. -/
-theorem upper_process_mgf [IsProbabilityMeasure μ]
-    (X : Fin m → Ω → Fin n → ℝ) (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
-    (K : ℝ) {w ν b θ : ℝ} (hw : 0 < w) (hb : 0 < b) (hb1 : b < 1)
-    (hθ : 0 < θ) (hθν : θ < 1/ν)
-    (hrow : ∀ i, UpperRowEstimate μ (X i) K w ν) (R₀ : PositiveResolvent (Fin n)) :
-    Integrable (fun ω => Real.exp (θ*(1-b)*
-      (rowProcess (constantCorrectionRule K hw.le hb) true R₀ X m ω).shifts)) μ ∧
-      (∫ ω, Real.exp (θ*(1-b)*
-        (rowProcess (constantCorrectionRule K hw.le hb) true R₀ X m ω).shifts) ∂μ) ≤
-        Real.exp ((m:ℝ)*θ/(1-ν*θ)) := by
-  apply rowProcess_mgf _ true R₀ X hX hind (1-b) θ ν
-  intro i R
-  exact hrow i ((constantCorrectionRule K hw.le hb).prepared R).1
-    ((constantCorrectionRule K hw.le hb).prepared R).2 b
-    (constantCorrectionRule_cap K hw.le hb R) hb1 θ hθ hθν
-
 omit [MeasurableSpace Ω] in
 /-- The actual lower barrier gives a strict bound for the squared minimum. -/
 lemma rowProcess_lower_sq (c : CorrectionRule (Fin n)) (u : ℝ) (hu : 0 < u)
@@ -190,53 +155,6 @@ structure UpperTransferInput (μ : Measure Ω) (X : Fin m → Ω → Fin n → �
   mgf : ∀ θ : ℝ, 0 < θ → θ < 1/ν →
     (∫ ω, Real.exp (θ*((1-b)*S ω)) ∂μ) ≤ Real.exp ((m:ℝ)*θ/(1-ν*θ))
   gap : ∀ ω, largestSingularValue (rowMatrix X ω)^2 < S ω+N/b
-
-/-- The proved constant-cap process discharges every deterministic budget. -/
-def constantLowerTransferInput [IsProbabilityMeasure μ]
-    (X : Fin m → Ω → Fin n → ℝ) (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
-    (K : ℝ) {w ν b : ℝ} (hw : 0 < w) (hb : 0 < b)
-    (hrow : ∀ i, LowerRowEstimate μ (X i) K w ν) :
-    LowerTransferInput μ X (K^2*n+2*w*Real.sqrt n) ν b := by
-  let u := initialDistance n K w b
-  have hu : 0 < u := initialDistance_pos (NeZero.pos n) K hw hb
-  let R₀ := scalarResolvent (ι := Fin n) u hu
-  let c := constantCorrectionRule (ι := Fin n) K hw.le hb
-  refine ⟨(fun ω => (rowProcess c false R₀ X m ω).shifts), ?_, ?_, ?_⟩
-  · intro θ hθ
-    simpa only [mul_assoc] using (lower_process_mgf X hX hind K hw hb hθ hrow R₀).1
-  · intro θ hθ
-    simpa only [mul_assoc] using (lower_process_mgf X hX hind K hw hb hθ hrow R₀).2
-  · intro ω
-    have hg := rowProcess_lower_sq c u hu X ω
-    have hbq := constant_process_budget (ι := Fin n) K hw hb false (fun j => spectralRow X j ω) m
-    have hcost := correction_total_cost (K := K) hbq
-    simp only [Fintype.card_fin] at hcost
-    change u+(rowProcess c false R₀ X m ω).outward ≤ (K^2*n+2*w*Real.sqrt n)/b at hcost
-    dsimp [R₀] at hg ⊢
-    linarith
-
-def constantUpperTransferInput [IsProbabilityMeasure μ]
-    (X : Fin m → Ω → Fin n → ℝ) (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
-    (K : ℝ) {w ν b : ℝ} (hw : 0 < w) (hb : 0 < b) (hb1 : b < 1)
-    (hrow : ∀ i, UpperRowEstimate μ (X i) K w ν) :
-    UpperTransferInput μ X (K^2*n+2*w*Real.sqrt n) ν b := by
-  let u := initialDistance n K w b
-  have hu : 0 < u := initialDistance_pos (NeZero.pos n) K hw hb
-  let R₀ := scalarResolvent (ι := Fin n) u hu
-  let c := constantCorrectionRule (ι := Fin n) K hw.le hb
-  refine ⟨(fun ω => (rowProcess c true R₀ X m ω).shifts), ?_, ?_, ?_⟩
-  · intro θ hθ hθν
-    simpa only [mul_assoc] using (upper_process_mgf X hX hind K hw hb hb1 hθ hθν hrow R₀).1
-  · intro θ hθ hθν
-    simpa only [mul_assoc] using (upper_process_mgf X hX hind K hw hb hb1 hθ hθν hrow R₀).2
-  · intro ω
-    have hg := rowProcess_upper_sq c u hu X ω
-    have hbq := constant_process_budget (ι := Fin n) K hw hb true (fun j => spectralRow X j ω) m
-    have hcost := correction_total_cost (K := K) hbq
-    simp only [Fintype.card_fin] at hcost
-    change u+(rowProcess c true R₀ X m ω).outward ≤ (K^2*n+2*w*Real.sqrt n)/b at hcost
-    dsimp [R₀] at hg ⊢
-    linarith
 
 /-- Separate dimension and fluctuation costs, lower tail. The strict allowance
 `d < D` also covers an exactly zero final singular-value threshold. -/
@@ -321,69 +239,6 @@ theorem upper_transfer [IsProbabilityMeasure μ]
   rw [← hcost] at hsq
   have hdiv : s^2/(1-b) < input.S ω := by linarith
   simpa only [mul_comm] using ((div_lt_iff₀ hbc).mp hdiv).le
-
-/-- Strict scalar allowance for the constant-profile dimension cost. -/
-theorem constant_dimension_cost_lt {K w : ℝ} (hK : 0 < K) (hw : 0 < w) :
-    Real.sqrt (K^2*n+2*w*Real.sqrt n) < K*Real.sqrt n+w/K := by
-  have hn : 0 < (n:ℝ) := Nat.cast_pos.mpr (NeZero.pos n)
-  have hs : Real.sqrt n ^ 2 = n := Real.sq_sqrt hn.le
-  have hN : 0 ≤ K^2*n+2*w*Real.sqrt n := by positivity
-  have hd := Real.sq_sqrt hN
-  have hallow : 0 < K*Real.sqrt n+w/K := by positivity
-  have hform : (K*Real.sqrt n+w/K)^2 = K^2*n+2*w*Real.sqrt n+(w/K)^2 := by
-    rw [add_sq, mul_pow, hs]
-    field_simp
-  nlinarith [sq_pos_of_pos (div_pos hw hK), Real.sqrt_nonneg (K^2*n+2*w*Real.sqrt n)]
-
-/-- The same strict allowance for the mixed-profile budget
-`d² = K² n + 2 K² L H √n`. The budget proof itself is supplied by the
-profile integration package through `LowerTransferInput`. -/
-theorem mixed_dimension_cost_lt {K L H : ℝ} (hK : 0 < K) (hL : 0 < L) (hH : 0 < H) :
-    Real.sqrt (K^2*n+2*K^2*L*H*Real.sqrt n) < K*Real.sqrt n+K*L*H := by
-  have h := constant_dimension_cost_lt (n := n) hK (show 0 < K^2*L*H by positivity)
-  have he : K^2*L*H/K=K*L*H := by field_simp
-  rw [he] at h
-  convert h using 1 <;> congr 1 <;> ring
-
-/-- Lemma S1.2, lower half, from its exact one-row estimates. -/
-theorem lower_tail_from_row_estimates [IsProbabilityMeasure μ]
-    (X : Fin m → Ω → Fin n → ℝ) (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
-    (hm : 0 < m) {K w ν : ℝ} (hK : 0 < K) (hw : 0 < w) (hν : 0 < ν)
-    (hrow : ∀ i, LowerRowEstimate μ (X i) K w ν) {t : ℝ} (ht : 0 ≤ t) :
-    μ.real {ω | smallestSingularValue (rowMatrix X ω) ≤
-      Real.sqrt m-K*Real.sqrt n-w/K-Real.sqrt (ν/2)*t} ≤ Real.exp (-t^2/2) := by
-  let N := K^2*n+2*w*Real.sqrt n
-  have hN : 0 < N := by
-    have hn : 0 < (n:ℝ) := Nat.cast_pos.mpr (NeZero.pos n)
-    dsimp [N]
-    positivity
-  have hq : 0 < Real.sqrt (ν/2) := Real.sqrt_pos.mpr (by positivity)
-  have hνq : 2*Real.sqrt (ν/2)^2=ν := by rw [Real.sq_sqrt (by positivity : 0 ≤ ν/2)]; ring
-  have htail := lower_transfer X hm (Real.sqrt_pos.mpr hN) (Real.sq_sqrt hN.le)
-    (constant_dimension_cost_lt (n := n) hK hw) hq (fun b hb => by
-      rw [hνq]
-      exact ⟨constantLowerTransferInput X hX hind K hw hb hrow⟩) ht
-  simpa only [sub_add_eq_sub_sub] using htail
-
-/-- Lemma S1.2, upper half, from its exact one-row estimates. -/
-theorem upper_tail_from_row_estimates [IsProbabilityMeasure μ]
-    (X : Fin m → Ω → Fin n → ℝ) (hX : ∀ i, Measurable (X i)) (hind : iIndepFun X μ)
-    (hm : 0 < m) {K w ν : ℝ} (hK : 0 < K) (hw : 0 < w) (hν : 0 < ν)
-    (hrow : ∀ i, UpperRowEstimate μ (X i) K w ν) {t : ℝ} (ht : 0 ≤ t) :
-    μ.real {ω | Real.sqrt m+K*Real.sqrt n+w/K+Real.sqrt (ν/2)*t ≤
-      largestSingularValue (rowMatrix X ω)} ≤ Real.exp (-t^2/2) := by
-  let N := K^2*n+2*w*Real.sqrt n
-  have hN : 0 < N := by
-    have hn : 0 < (n:ℝ) := Nat.cast_pos.mpr (NeZero.pos n)
-    dsimp [N]
-    positivity
-  have hq : 0 < Real.sqrt (ν/2) := Real.sqrt_pos.mpr (by positivity)
-  have hνq : 2*Real.sqrt (ν/2)^2=ν := by rw [Real.sq_sqrt (by positivity : 0 ≤ ν/2)]; ring
-  have htail := upper_transfer X hm (Real.sqrt_pos.mpr hN) (Real.sq_sqrt hN.le)
-    (constant_dimension_cost_lt (n := n) hK hw).le hq (fun b hb hb1 => by
-      rw [hνq]
-      exact ⟨constantUpperTransferInput X hX hind K hw hb hb1 hrow⟩) ht
-  simpa only [add_assoc] using htail
 
 end
 end SingularValueBounds.KL

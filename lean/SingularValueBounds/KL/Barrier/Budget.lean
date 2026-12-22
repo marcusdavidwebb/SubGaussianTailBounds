@@ -1,104 +1,12 @@
 import SingularValueBounds.KL.Barrier.Corrections
 
 /-! # Pathwise trace budgets
-A primitive of the reciprocal-square kernel accounts for each correction.
-The finite telescope is the disjoint-trace-interval argument in a form that
-also applies to future nonconstant profiles. -/
+A finite trace history lets one bound the total correction by a telescoping sum. -/
 open Set Filter MeasureTheory
 open scoped BigOperators Matrix Topology
 namespace SingularValueBounds.KL
 noncomputable section
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-
-def traceBudgetPrimitive (a w b τ : ℝ) : ℝ := w^2 * τ / (b * (b-a*τ))
-
-lemma hasDerivAt_traceBudgetPrimitive {a w b τ : ℝ} (hb : b ≠ 0) (hg : b-a*τ ≠ 0) :
-    HasDerivAt (traceBudgetPrimitive a w b) (w^2/(b-a*τ)^2) τ := by
-  have hd := ((hasDerivAt_id τ).const_mul (w^2)).div
-    ((hasDerivAt_const τ b).mul ((hasDerivAt_const τ b).sub
-      ((hasDerivAt_id τ).const_mul a))) (mul_ne_zero hb hg)
-  convert! hd using 1 <;>
-    simp only [Pi.mul_apply, Pi.sub_apply, id_eq] <;>
-    field_simp <;> ring
-
-lemma traceBudgetPrimitive_nonneg {a w b τ : ℝ} (hb : 0 < b)
-    (hτ : 0 ≤ τ) (hg : 0 < b-a*τ) : 0 ≤ traceBudgetPrimitive a w b τ :=
-  div_nonneg (mul_nonneg (sq_nonneg w) hτ) (mul_pos hb hg).le
-
-/-- One correction is paid for by the drop of a scalar trace potential. -/
-theorem constantCorrection_budget {R : Matrix ι ι ℝ} (hR : R.PosDef)
-    (K : ℝ) {w b : ℝ} (hw : 0 < w) (hb : 0 < b)
-    (htrace : K^2 * Matrix.trace R < b) :
-    constantCorrection K w b R ≤
-      traceBudgetPrimitive (K^2) w b (Matrix.trace R) -
-      traceBudgetPrimitive (K^2) w b
-        (Matrix.trace (outwardResolvent R (constantCorrection K w b R))) := by
-  let c := constantCorrection K w b R
-  let τ := fun x => Matrix.trace (outwardResolvent R x)
-  let F := fun x => frobenius (outwardResolvent R x)
-  have hc : 0 ≤ c := (constantCorrection_spec hR K hb).1
-  have hτle {x : ℝ} (hx : 0 ≤ x) : τ x ≤ Matrix.trace R := by
-    simpa only [τ, outwardResolvent_zero hR] using
-      (outward_trace_strictAnti hR).antitoneOn (show 0 ∈ Ici (0 : ℝ) by simp) hx hx
-  have hgap {x : ℝ} (hx : 0 ≤ x) : 0 < b-K^2*τ x := by
-    have h := mul_le_mul_of_nonneg_left (hτle hx) (sq_nonneg K)
-    linarith
-  have hd {x : ℝ} (hx : 0 ≤ x) :
-      HasDerivAt (fun y => y + traceBudgetPrimitive (K^2) w b (τ y))
-        (1 - w^2/(b-K^2*τ x)^2 * (F x)^2) x := by
-    have h := (hasDerivAt_id x).add
-      ((hasDerivAt_traceBudgetPrimitive (w := w) hb.ne' (hgap hx).ne').comp x
-        (hasDerivAt_outwardTrace hR hx))
-    simpa only [τ, F, mul_neg, sub_eq_add_neg] using! h
-  have hanti : AntitoneOn (fun y => y + traceBudgetPrimitive (K^2) w b (τ y)) (Icc 0 c) := by
-    apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 c)
-    · intro x hx
-      exact (hd hx.1).continuousAt.continuousWithinAt
-    · intro x hx
-      rw [interior_Icc] at hx
-      exact (hd hx.1.le).hasDerivWithinAt
-    · intro x hx
-      rw [interior_Icc] at hx
-      have hbefore : b < K^2*τ x+w*F x :=
-        leastCorrection_before (f := fun y => regularityCost K w (outwardResolvent R y))
-          (b := b) (constantCost_continuous hR K w)
-          (constantCost_antitone hR K hw.le) (constantCost_nonempty hR K w hb)
-          hx.1.le hx.2
-      have hF := frobenius_nonneg (outwardResolvent R x)
-      have hg := hgap hx.1.le
-      have hsq : (b-K^2*τ x)^2 ≤ w^2*(F x)^2 := by
-        nlinarith [mul_nonneg (show 0 ≤ w*F x-(b-K^2*τ x) by linarith)
-          (show 0 ≤ w*F x+(b-K^2*τ x) by positivity)]
-      have hdiv : 1 ≤ w^2/(b-K^2*τ x)^2 * (F x)^2 := by
-        rw [div_mul_eq_mul_div, le_div_iff₀ (sq_pos_of_pos hg)]
-        simpa only [one_mul] using hsq
-      linarith
-  have hh := hanti (show 0 ∈ Icc (0 : ℝ) c from ⟨le_rfl, hc⟩)
-    (show c ∈ Icc (0 : ℝ) c from ⟨hc, le_rfl⟩) hc
-  dsimp [τ] at hh
-  rw [outwardResolvent_zero hR, zero_add] at hh
-  dsimp [c] at hh ⊢
-  linarith
-
-/-- Explicit integration of the trace kernel, with the correct orientation. -/
-theorem traceBudget_integral {a w b x y : ℝ} (hb : 0 < b) (ha : 0 ≤ a)
-    (hxy : x ≤ y) (hgap : a*y < b) :
-    (∫ τ in x..y, w^2/(b-a*τ)^2) =
-      traceBudgetPrimitive a w b y - traceBudgetPrimitive a w b x := by
-  have hden {τ : ℝ} (hτ : τ ∈ Icc x y) : b-a*τ ≠ 0 := by
-    have := mul_le_mul_of_nonneg_left hτ.2 ha
-    linarith
-  apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-  · intro τ hτ
-    rw [uIcc_of_le hxy] at hτ
-    exact hasDerivAt_traceBudgetPrimitive hb.ne' (hden hτ)
-  · apply ContinuousOn.intervalIntegrable
-    intro τ hτ
-    rw [uIcc_of_le hxy] at hτ
-    have hcont : ContinuousAt (fun y : ℝ => w^2/(b-a*y)^2) τ :=
-      continuousAt_const.div ((continuousAt_const.sub (continuousAt_const.mul continuousAt_id)).pow 2)
-        (pow_ne_zero 2 (hden hτ))
-    exact hcont.continuousWithinAt
 
 /-- Finite trace histories: the next row preserves the corrected trace. -/
 structure CorrectionTraceChain (m : ℕ) where

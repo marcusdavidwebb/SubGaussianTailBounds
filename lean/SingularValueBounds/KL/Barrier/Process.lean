@@ -202,42 +202,5 @@ lemma process_inverse (c : CorrectionRule ι) (upper : Bool) (R₀ : PositiveRes
 
 end CorrectionRule
 
-/-- Concrete constant-profile correction rule, proved measurable and total. -/
-def constantCorrectionRule (K : ℝ) {w b : ℝ} (hw : 0 ≤ w) (hb : 0 < b) : CorrectionRule ι where
-  amount R := constantCorrection K w b R.1
-  measurable := measurable_constantCorrection K hw hb
-  nonneg R := (constantCorrection_spec R.2 K hb).1
-
-lemma constantCorrectionRule_cap (K : ℝ) {w b : ℝ} (hw : 0 ≤ w) (hb : 0 < b)
-    (R : PositiveResolvent ι) :
-    regularityCost K w ((constantCorrectionRule K hw hb).prepared R).1 ≤ b :=
-  (constantCorrection_spec R.2 K hb).2
-
-/-- Total correction cost for every deterministic row sequence, before evaluating
-its explicit scalar initial trace. -/
-theorem constant_process_outward_le (K : ℝ) {w b : ℝ} (hw : 0 < w) (hb : 0 < b)
-    (upper : Bool) (R₀ : PositiveResolvent ι) (x : ℕ → ι → ℝ) (m : ℕ)
-    (htrace : K^2 * Matrix.trace R₀.1 < b) :
-    ((constantCorrectionRule K hw.le hb).process upper R₀ x m).outward ≤
-      traceBudgetPrimitive (K^2) w b (Matrix.trace R₀.1) := by
-  let c := constantCorrectionRule (ι := ι) K hw.le hb
-  let q := c.traceChain upper R₀ x m
-  have hτ (i : ℕ) (hi : i ≤ m) : Matrix.trace (q.R i) ≤ Matrix.trace R₀.1 := by
-    simpa only [q, CorrectionRule.traceChain, CorrectionRule.process, BarrierState.R] using
-      q.trace_antitone (show 0 ∈ Iic m by simp) (show i ∈ Iic m from hi) (Nat.zero_le i)
-  have hgap (i : ℕ) (hi : i ≤ m) : K^2*Matrix.trace (q.R i) < b :=
-    (mul_le_mul_of_nonneg_left (hτ i hi) (sq_nonneg K)).trans_lt htrace
-  have ht := q.total_le_potential (traceBudgetPrimitive (K^2) w b) (fun i hi => by
-    rw [q.trace_next i hi]
-    exact constantCorrection_budget (q.positive i hi.le) K hw hb (hgap i hi.le))
-  have hn : 0 ≤ traceBudgetPrimitive (K^2) w b (Matrix.trace (q.R m)) :=
-    traceBudgetPrimitive_nonneg hb (trace_pos (q.positive m le_rfl)).le (sub_pos.mpr (hgap m le_rfl))
-  have heq : ((constantCorrectionRule K hw.le hb).process upper R₀ x m).outward =
-      ∑ i ∈ Finset.range m, q.amount i := c.process_outward upper R₀ x m
-  rw [heq]
-  have hzero : Matrix.trace (q.R 0) = Matrix.trace R₀.1 := rfl
-  rw [hzero] at ht
-  linarith
-
 end
 end SingularValueBounds.KL

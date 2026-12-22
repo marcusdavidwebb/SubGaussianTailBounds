@@ -10,8 +10,8 @@ sample-space universes, all hypotheses, normalization, singular-value convention
 non-strict events and endpoints. Make any proposed statement or imported-definition
 change conspicuous for Marcus's review and prove equivalence when needed.
 
-The required quartets are general `(3.84, 1.58, 2.35, 1.50)` and unit
-`(1.32, 1.12, 2.32, 1.42)`. Their authoritative exact rational definitions are in
+The required quartets are general `(2.45, 1.58, 1.94, 1.12)` and unit
+`(0.42, 1.12, 0.00, 1.00)`. Their authoritative exact rational definitions are in
 `lean/SingularValueBounds/Canonical/Constants.lean`. Generate documentation from
 those values. Internal estimates and proof methods may change; old algorithms,
 intermediate values, symbolic bounds and APIs are not permanent requirements.
