@@ -546,7 +546,18 @@ import SingularValueBounds.Lower.LevelSound
 import SingularValueBounds.Lower.LevelTree
 import SingularValueBounds.Lower.Ramps
 import SingularValueBounds.Lower.Mass
+import SingularValueBounds.LowerGeometry.Spectral
+import SingularValueBounds.LowerGeometry.Diagonal
+import SingularValueBounds.LowerGeometry.PowerCaps
+import SingularValueBounds.LowerGeometry.MomentBounds
+import SingularValueBounds.LowerGeometry.HigherMixed
 import SingularValueBounds.Lower.MomentRatio
+import SingularValueBounds.LowerGeometry.HigherRatio
+import SingularValueBounds.LowerGeometry.MomentFixed
+import SingularValueBounds.LowerGeometry.MomentRatioFixed
+import SingularValueBounds.LowerGeometry.MomentCertificate
+import SingularValueBounds.LowerGeometry.MomentEndpoints
+import SingularValueBounds.LowerGeometry.MomentSound
 import SingularValueBounds.Lower.Single
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
