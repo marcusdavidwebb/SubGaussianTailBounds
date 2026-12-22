@@ -368,6 +368,10 @@ import SingularValueBounds.UnitUpper.Variation
 import SingularValueBounds.UnitUpper.Volumes
 import SingularValueBounds.TraceBarrier.Correction
 import SingularValueBounds.TraceBarrier.Shape
+import SingularValueBounds.Lower.Diagonal
+import SingularValueBounds.Lower.Normalization
+import SingularValueBounds.Lower.Ratio
+import SingularValueBounds.Lower.Spectrum
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
