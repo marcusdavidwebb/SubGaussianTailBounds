@@ -92,6 +92,20 @@ CANONICAL_ACCEPTANCE_COMPLETE 2 targets
         with self.assertRaisesRegex(ValueError, "Compiled module coverage"):
             replay.validate_report(report, self.lean)
 
+    def test_plan_must_include_both_roots_generated_spec_and_all_proofs(self):
+        names = {"MainTheoremStatement", "SingularValueBounds", "CanonicalAcceptanceExpected",
+                 "SingularValueBounds.Proof", "SingularValueBounds.Generated.Table"}
+        (self.lean / "SingularValueBounds/Generated").mkdir()
+        (self.lean / "SingularValueBounds/Generated/Table.lean").write_text("-- generated\n")
+        plan = {name: replay.Module(name, self.root / (name + ".olean"), frozenset())
+                for name in names}
+        replay.require_replay_coverage(plan, self.lean)
+        for omitted in names:
+            with self.subTest(omitted=omitted):
+                with self.assertRaisesRegex(ValueError, "Missing from independent replay plan"):
+                    replay.require_replay_coverage({k: v for k, v in plan.items() if k != omitted},
+                                                   self.lean)
+
     def test_replayed_artifacts_must_remain_unchanged(self):
         modules = {}
         for name, dependencies in (("Parent", frozenset()), ("Child", frozenset({"Parent"}))):

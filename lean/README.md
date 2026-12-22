@@ -121,3 +121,58 @@ input data, run the three `scripts/generate_*.py` proof generators (general mean
 endpoint entropy, polynomial certificates). Each supports `--check` for a read-only
 consistency check; CI runs those checks. Lean, rather than the generators,
 establishes their mathematical validity.
+
+## Verification policy
+
+The replay worker loads Mathlib and pinned NLA-lib
+`6491e7528c1b1e68e46301cde6a76ae153e8e834` from compiled dependencies.
+It loads the private declarations of the actual transitive imports. These
+dependency artifacts are trusted. The worker continues to check the axioms
+used through them. The two NLA-lib roots of the statement are
+`Probability.SubGaussianVector.Basic` and `Matrix.Spectral.SingularValues`.
+The unit upper proof uses six more roots. The last column counts modules
+newly reached by each root in order, counting shared prerequisites once.
+
+| Additional root under `NLAlib` | Use | Added |
+|---|---|---:|
+| `ForMathlib.Analysis.Calculus.Deriv.Matrix` | Differentiate the determinant in the stopping argument | 1 |
+| `ForMathlib.LinearAlgebra.Matrix.CauchyBinet` | Expand minors of products | 1 |
+| `ForMathlib.Topology.MetricSpace.CoveringNumbers` | Cover the unit sphere | 1 |
+| `Matrix.Factorizations.ColumnVolume` | Gram determinants of column selections | 53 |
+| `Matrix.Functions.LogDet` | Concavity of the log determinant | 5 |
+| `Probability.SubGaussianVector.Norm` | Quadratic norm tail in a fixed direction | 8 |
+
+The closure grows from 10,527 to 10,596 modules. All 69 additions belong
+to NLA-lib. To reproduce the set comparison from the checkout, use a
+configured external workspace with those dependencies built. The inventory
+uses length-prefixed Lean name components, so the comparison is structural.
+
+```sh
+work="$(./lean/setup.sh)"
+git show 4307ccf707865a9073d9c0de0f076394c052828d:lean/Verification/ModuleReplay.lean > "$work/Before.lean"
+cp lean/Verification/ModuleReplay.lean "$work/After.lean"
+(
+  cd "$work"
+  for version in Before After; do
+    lake env lean --run "$version.lean" -- inventory > "$version.json" || exit 1
+  done
+  python3 - <<'PY'
+import json
+from pathlib import Path
+def modules(version):
+    return set(json.loads(Path(version + ".json").read_text())["modules"])
+old, new = modules("Before"), modules("After")
+added = new - old
+assert old <= new and all(name.startswith("s6:NLAlib") for name in added)
+print(len(old), len(new), len(added))
+print(*sorted(added), sep="\n")
+PY
+)
+```
+
+Before any full replay the worker rejects project modules in the trusted
+closure, including indirect imports. The scheduler checks that the real root
+statement, the umbrella, every maintained proof and certificate, and the
+generated expected specification all occur in the replay plan. It checks
+artifact identity and independently replays project dependencies before
+using them as seeds for another module. Split project artifacts are rejected.

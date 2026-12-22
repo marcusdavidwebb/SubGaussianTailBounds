@@ -13,7 +13,13 @@ open Lean
 private def baseImports : Array Import :=
   #[{ module := `Mathlib },
     { module := `NLAlib.Probability.SubGaussianVector.Basic },
-    { module := `NLAlib.Matrix.Spectral.SingularValues }]
+    { module := `NLAlib.Matrix.Spectral.SingularValues },
+    { module := `NLAlib.ForMathlib.Analysis.Calculus.Deriv.Matrix },
+    { module := `NLAlib.ForMathlib.LinearAlgebra.Matrix.CauchyBinet },
+    { module := `NLAlib.ForMathlib.Topology.MetricSpace.CoveringNumbers },
+    { module := `NLAlib.Matrix.Factorizations.ColumnVolume },
+    { module := `NLAlib.Matrix.Functions.LogDet },
+    { module := `NLAlib.Probability.SubGaussianVector.Norm }]
 
 private def roots : Array Import :=
   #[{ module := `SingularValueBounds }, { module := `CanonicalAcceptanceExpected }]
@@ -40,7 +46,14 @@ private def inventory (env : Environment) : Inventory := {
 }
 
 private def exportInventory : IO Unit := do
-  let trustedNames := inventory (← load baseImports)
+  let base ← load baseImports
+  -- Check the actual closure, including indirect imports. Check structural
+  -- names before the planner subtracts any dependency from the replay DAG.
+  for name in base.allImportedModuleNames do
+    if [`MainTheoremStatement, `SingularValueBounds, `CanonicalAcceptanceExpected].any
+        (fun root => root.isPrefixOf name) then
+      throw <| IO.userError s!"Project module in trusted closure: {name}"
+  let trustedNames := inventory base
   IO.println <| (Json.mkObj [
     ("modules", toJson trustedNames.modules.toArray),
     ("constants", toJson trustedNames.constants.toArray)]).compress
