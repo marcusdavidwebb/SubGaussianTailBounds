@@ -450,6 +450,10 @@ import SingularValueBounds.Lower.Early
 import SingularValueBounds.Lower.EarlyIntegral
 import SingularValueBounds.Lower.EarlySum
 import SingularValueBounds.Lower.EarlyTransfer
+import SingularValueBounds.UnitLower.Rate
+import SingularValueBounds.UnitLower.Budget
+import SingularValueBounds.UnitLower.Ranges
+import SingularValueBounds.UnitLower.Analytic
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
