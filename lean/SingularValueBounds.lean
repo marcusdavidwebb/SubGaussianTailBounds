@@ -546,10 +546,13 @@ import SingularValueBounds.Lower.LevelSound
 import SingularValueBounds.Lower.LevelTree
 import SingularValueBounds.Lower.Ramps
 import SingularValueBounds.Lower.Mass
+import SingularValueBounds.LowerEntropy.Hinge
+import SingularValueBounds.LowerEntropy.Expectation
 import SingularValueBounds.LowerSupport.Basic
 import SingularValueBounds.LowerSupport.Statement
 import SingularValueBounds.LowerSupport.ScoreDefs
 import SingularValueBounds.LowerGeometry.Spectral
+import SingularValueBounds.LowerEntropy.Spread
 import SingularValueBounds.LowerGeometry.Diagonal
 import SingularValueBounds.LowerGeometry.PowerCaps
 import SingularValueBounds.LowerGeometry.MomentBounds
@@ -560,6 +563,12 @@ import SingularValueBounds.LowerGeometry.MomentFixed
 import SingularValueBounds.LowerGeometry.MomentRatioFixed
 import SingularValueBounds.LowerGeometry.MomentCertificate
 import SingularValueBounds.LowerSupport.Data
+import SingularValueBounds.LowerEntropy.Tilt
+import SingularValueBounds.LowerEntropy.Prior
+import SingularValueBounds.LowerEntropy.Tests
+import SingularValueBounds.LowerEntropy.Shift
+import SingularValueBounds.LowerEntropy.Assembly
+import SingularValueBounds.LowerEntropy.Bounds
 import SingularValueBounds.LowerGeometry.MomentEndpoints
 import SingularValueBounds.LowerGeometry.MomentSound
 import SingularValueBounds.LowerSupport.Log
