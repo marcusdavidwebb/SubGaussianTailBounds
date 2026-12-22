@@ -399,6 +399,14 @@ import SingularValueBounds.GeneralUpper.BarrierProfile
 import SingularValueBounds.GeneralUpper.BarrierResult
 import SingularValueBounds.GeneralUpper.BarrierShape
 import SingularValueBounds.GeneralUpper.BarrierTransfer
+import SingularValueBounds.GeneralUpper.GaussianWeight
+import SingularValueBounds.GeneralUpper.MeanTest
+import SingularValueBounds.GeneralUpper.MomentTest
+import SingularValueBounds.GeneralUpper.ScalarPower
+import SingularValueBounds.GeneralUpper.SignAverage
+import SingularValueBounds.GeneralUpper.Signs
+import SingularValueBounds.GeneralUpper.Weighted
+import SingularValueBounds.GeneralUpper.WeightedComparison
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
