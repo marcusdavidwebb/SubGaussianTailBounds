@@ -10,8 +10,9 @@ noncomputable section
 
 set_option maxHeartbeats 1300000
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 lemma spectralLogCost_remainder {x : ι → ℝ} (h2 : ∑ i,x i^2=1) (s : ℝ) :
     spectralLogCost s x =
       (∑ i, entropyRemainder s (normalizedUpperEigenvalue x i))/2-s*normalizedUpperMean x := by
@@ -20,6 +21,7 @@ lemma spectralLogCost_remainder {x : ι → ℝ} (h2 : ∑ i,x i^2=1) (s : ℝ) 
     normalized_comparison_trace h2]
   ring
 
+omit [DecidableEq ι] in
 lemma spectralLogCost_transfer {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) (h2 : ∑ i,x i^2=1)
     {a s d m J R : ℝ} (ha : 0 < a) (has : a ≤ s) (hd : 0 < d)
     (hds : 2*s*d < 1) (hc : ∀ i, normalizedUpperEigenvalue x i ≤ d)
@@ -61,7 +63,7 @@ lemma spectralLogCost_high {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) (h2 : ∑ i,
     linarith only [h,hds]
   refine ⟨hg,?_⟩
   have hk1 : k ≤ 1 := hkx.trans (normalized_upper_coordinate_le_one hx h2 top)
-  have hv := normalized_comparison_square hx h2
+  have hv := normalized_comparison_square h2
   have heta : k^4 ≤ ∑ i,x i^4 :=
     (pow_le_pow_left₀ hk hkx 4).trans
       (Finset.single_le_sum (fun i _ => pow_nonneg (hx i) 4) (Finset.mem_univ top))
@@ -101,7 +103,9 @@ lemma high_operator_cap {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) (h2 : ∑ i,x i
   have hder (z : ℝ) : HasDerivAt simpleCap (1+2*z-6*z^2) z := by
     unfold simpleCap
     convert! ((hasDerivAt_id z).add ((hasDerivAt_id z).pow 2)).sub
-      (((hasDerivAt_id z).pow 3).const_mul 2) using 1 <;> simp <;> ring
+      (((hasDerivAt_id z).pow 3).const_mul 2) using 1
+    all_goals simp
+    all_goals ring
   have hA : AntitoneOn simpleCap (Ici k) := by
     apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici _)
     · exact (show Continuous simpleCap by unfold simpleCap; fun_prop).continuousOn

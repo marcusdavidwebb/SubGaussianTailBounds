@@ -11,6 +11,7 @@ set_option maxHeartbeats 1000000
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
 
+omit [DecidableEq ι] [Nonempty ι] in
 lemma comparison_eigenvalue_cap {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i)
     {m r d : ℝ} (hm0 : 0 ≤ m) (hm : normalizedUpperMean x ≤ m)
     (hr0 : 0 ≤ r) (hr : 6*r^2-2*m*r-1 ≥ 0) (hd : r*(2+m*r)/3 ≤ d) (i : ι) :
@@ -55,8 +56,9 @@ lemma normalized_comparison_trace {x : ι → ℝ} (h2 : ∑ i, x i^2=1) :
   unfold normalizedUpperMean
   ring
 
+omit [Nonempty ι] in
 /-- Rowwise weighted Cauchy–Schwarz for the symmetric normalized comparison. -/
-lemma normalized_comparison_square {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) (h2 : ∑ i, x i^2=1) :
+lemma normalized_comparison_square {x : ι → ℝ} (h2 : ∑ i, x i^2=1) :
     (∑ i, (normalizedUpperEigenvalue x i)^2) ≤ 1-(∑ i, x i^4) := by
   let w := fun i => x i^2
   let A := fun i j => (if i=j then 1-2*w i else 0)+w i*w j

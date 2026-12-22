@@ -60,7 +60,7 @@ lemma checkMoments_sound {r : MomTestRow} (hcheck : r.checkMoments = true) (hj :
   by_cases h : r.j=2
   · have he := unshifted_second D hη
     rw [h]
-    simp only [momentTarget,if_pos (rfl : (2:ℕ)=2)]
+    simp only [momentTarget]
     simp only [checkMoments,h,if_true,Fr.le_iff, Fr.val_pow,shapeGain_val] at hcheck
     exact ⟨he.1, he.2.trans (mul_le_mul_of_nonneg_right hcheck
       (by positivity [scale_pos hL]))⟩

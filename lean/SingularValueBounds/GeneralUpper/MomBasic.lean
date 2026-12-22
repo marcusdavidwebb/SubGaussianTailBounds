@@ -35,8 +35,7 @@ private lemma momentK_log (L : ℝ) : logParameter (momentK L) = L := by
 private lemma momentK_square {L p : ℝ} (hp : p = Real.exp (2-2*L)) :
     momentK L ^ 2 * p = 1 := by
   rw [hp, momentK, sq, ← Real.exp_add, ← Real.exp_add]
-  convert Real.exp_zero using 1
-  ring
+  rw [show (L-1)+(L-1)+(2-2*L)=0 by ring,Real.exp_zero]
 
 private lemma momentK_ge_one (hL : 1 ≤ L) : 1 ≤ momentK L :=
   Real.one_le_exp_iff.mpr (sub_nonneg.mpr hL)

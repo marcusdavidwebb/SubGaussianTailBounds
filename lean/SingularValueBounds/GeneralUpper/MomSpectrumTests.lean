@@ -51,7 +51,7 @@ def checkHigh (c : MomentCell) (k : Fr) :=
   Fr.certLog 128 (den d s) c.highLogGapLo &&
   (-s*k^3+(1-k^4)*((-c.highLogGapLo-2*s*d)/(2*d^2))).le c.test.spectral
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 lemma checkOperator_sound {c : MomentCell} {mu : Fr} (hc : c.checkOperator mu = true)
     {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) (h2 : ∑ i,x i^2=1)

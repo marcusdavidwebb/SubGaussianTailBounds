@@ -112,7 +112,7 @@ lemma checkCellSpectrum_sound {b : MomentBlock} {c : MomentCell} (hc : b.checkCe
     cases R with
     | none => simp at hc
     | some r =>
-      simp only [Option.some, Bool.and_eq_true,Fr.same_iff] at hc
+      simp only [Bool.and_eq_true,Fr.same_iff] at hc
       obtain ⟨⟨hlo,hhi⟩,htransfer⟩ := hc
       have hκr : spectralTop x ∈ Icc r.lo.val r.hi.val := by simpa only [← hlo,← hhi] using hκ
       have hTr : x top∈Icc r.lo.val r.hi.val := hTop ▸ hκr
@@ -137,7 +137,7 @@ lemma checkCellSpectrum_sound {b : MomentBlock} {c : MomentCell} (hc : b.checkCe
     cases R with
     | none => simp at hc
     | some r =>
-      simp only [Option.some,Bool.and_eq_true,Fr.same_iff] at hc
+      simp only [Bool.and_eq_true,Fr.same_iff] at hc
       obtain ⟨⟨⟨hlo,hhi⟩,hcover⟩,htransfer⟩ := hc
       have hTr : x top∈Icc r.lo.val r.hi.val := by simpa only [← hlo,← hhi] using hκ'
       have hRestMean : (∀ i, i≠top → x i≤r.radius.val) ∧ normalizedUpperMean x≤r.meanCap.val := by

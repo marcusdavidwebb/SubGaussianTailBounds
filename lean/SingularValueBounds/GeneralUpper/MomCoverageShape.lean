@@ -56,6 +56,7 @@ private lemma complementCube_monotone {a b : ℝ} (ha : 0 ≤ a) (ha2 : 1/2 ≤ 
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
 
+omit [Nonempty ι] in
 lemma spectral_mean_cap_large {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) (h2 : ∑ i,x i^2=1)
     {top : ι} {l m : ℝ} (hTop : 1/2 ≤ (x top)^2) (hl : x top ≤ l) (hl1 : l ≤ 1)
     (hm : l^3 ≤ m) (hm2 : (1-l^2)^3 ≤ (m-l^3)^2) :

@@ -13,25 +13,30 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
 
 def spectralTop (x : ι → ℝ) : ℝ := Finset.univ.sup' Finset.univ_nonempty x
 
+omit [DecidableEq ι] in
 lemma spectralTop_coord {x : ι → ℝ} (i : ι) : x i ≤ spectralTop x :=
   Finset.le_sup' x (Finset.mem_univ i)
 
+omit [DecidableEq ι] in
 lemma spectralTop_exists (x : ι → ℝ) : ∃ i, spectralTop x = x i := by
   obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_sup' (s := Finset.univ) Finset.univ_nonempty x
   exact ⟨i, hi⟩
 
+omit [DecidableEq ι] in
 lemma spectralTop_bounds {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) (h2 : ∑ i, x i^2 = 1) :
     0 ≤ spectralTop x ∧ spectralTop x ≤ 1 := by
   obtain ⟨i, hi⟩ := spectralTop_exists x
   rw [hi]
   exact ⟨hx i,normalized_upper_coordinate_le_one hx h2 i⟩
 
+omit [Nonempty ι] in
 lemma spectralTail_squares {x : ι → ℝ} (h2 : ∑ i, x i^2 = 1) (i : ι) :
     (∑ j ∈ Finset.univ.erase i, x j^2) = 1-x i^2 := by
   have h := Finset.sum_erase_add (Finset.univ : Finset ι) (fun j => x j^2) (Finset.mem_univ i)
   rw [h2] at h
   linarith
 
+omit [Nonempty ι] in
 lemma spectralTail_coord {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) (h2 : ∑ i, x i^2 = 1)
     {i j : ι} (hji : j ≠ i) {r k : ℝ} (hk : 0 ≤ k) (hki : k ≤ x i)
     (hr : 0 ≤ r) (hr2 : 1-k^2 ≤ r^2) : x j ≤ r := by
@@ -81,6 +86,7 @@ private lemma mass_phi_coord {a l : ℝ} (ha : 0 ≤ a) (hal : a ≤ l) (hl : 1/
     have hh := mul_le_mul_of_nonneg_left h0 (show 0 ≤ l by linarith)
     nlinarith only [hh,mul_le_mul_of_nonneg_right hl ha]
 
+omit [DecidableEq ι] [Nonempty ι] in
 lemma mass_spectral_caps {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i)
     {l m : ℝ} (hl : 1/4 ≤ l) (hxl : ∀ i, x i ≤ l) (hm : mass x ≤ m) :
     normalizedUpperMean x ≤ m*l ∧ (∑ i, x i^4) ≤ m*l^2 := by
@@ -104,6 +110,7 @@ lemma mass_spectral_caps {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i)
   exact ⟨(hcube.trans (mul_le_mul_of_nonneg_left hm (by linarith))).trans_eq (mul_comm _ _),
     (hfour.trans (mul_le_mul_of_nonneg_left hm (sq_nonneg l))).trans_eq (mul_comm _ _)⟩
 
+omit [DecidableEq ι] in
 lemma mass_spectralTop_sq {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i)
     {m : ℝ} (hm0 : 1/16 ≤ m) (hm : mass x ≤ m) : spectralTop x ^2 ≤ m := by
   obtain ⟨i, he⟩ := spectralTop_exists x
