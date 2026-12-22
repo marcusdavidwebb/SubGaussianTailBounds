@@ -425,6 +425,10 @@ import SingularValueBounds.GeneralUpper.RowAssembly
 import SingularValueBounds.GeneralUpper.ShiftData
 import SingularValueBounds.UnitLower.Multiplicity
 import SingularValueBounds.UnitLower.ScalarShape
+import SingularValueBounds.Lower.GaussianLinear
+import SingularValueBounds.Lower.GaussianRecurrence
+import SingularValueBounds.Lower.GaussianAverage
+import SingularValueBounds.Lower.Higher
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
