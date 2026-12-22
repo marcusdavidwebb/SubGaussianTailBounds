@@ -383,6 +383,13 @@ import SingularValueBounds.UnitLower.Crossing
 import SingularValueBounds.UnitLower.Stopping
 import SingularValueBounds.UnitLower.Laguerre
 import SingularValueBounds.UnitLower.Determinant
+import SingularValueBounds.UnitLower.Laplace
+import SingularValueBounds.UnitLower.Eighth
+import SingularValueBounds.UnitLower.Shape
+import SingularValueBounds.UnitLower.Spectrum
+import SingularValueBounds.UnitLower.Forms
+import SingularValueBounds.UnitLower.Weights
+import SingularValueBounds.UnitLower.Denominator
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
