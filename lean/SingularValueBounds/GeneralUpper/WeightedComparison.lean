@@ -8,11 +8,15 @@ variable {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
   {μ : Measure Ω} [IsProbabilityMeasure μ]
 
 set_option maxHeartbeats 900000 in
-theorem weighted_comparison {X : Ω → ι → ℝ} {K : ℝ} (hsg : SubGaussianMGF μ X K)
+/-- Transfer before choosing a bound on the positive part of the Gaussian weight. -/
+theorem weighted_comparison_integral {X : Ω → ι → ℝ} {K : ℝ} (hsg : SubGaussianMGF μ X K)
     (hm : Measurable X) {a s b : ι → ℝ} (ha : ∀ i, K^2 * (a i)^2 / 2 = s i)
-    (hs : ∀ i, 0 < 1 - 2*s i) (hb : ∀ i, 0 ≤ b i) {l : ℝ} (hl : 0 < l) :
+    (hb : ∀ i, 0 ≤ b i)
+    (hvi : Integrable (fun g => max (weight b g) 0 * exp (∑ i, s i * g i^2))
+      (standardGaussian ι)) :
     let F := fun ω => (∑ i, b i * (a i * X ω i)^2) * exp ((∑ i, (a i * X ω i)^2)/2)
-    Integrable F μ ∧ (∫ ω, F ω ∂μ) ≤ weightedBound s b l := by
+    Integrable F μ ∧ (∫ ω, F ω ∂μ) ≤ ∫ g, max (weight b g) 0 *
+      exp (∑ i, s i * g i^2) ∂standardGaussian ι := by
   intro F
   let P (ω : Ω) (g : ι → ℝ) :=
     max (weight b g) 0 * exp (∑ i, a i * X ω i * g i)
@@ -48,7 +52,6 @@ theorem weighted_comparison {X : Ω → ι → ℝ} {K : ℝ} (hsg : SubGaussian
     intro i _
     rw [← ha]
     ring
-  obtain ⟨hvi, hvb⟩ := weighted_gaussian_upper hs hb hl
   have hbound : (∫⁻ ω, ENNReal.ofReal (F ω) ∂μ) ≤ ENNReal.ofReal (∫ g, V g ∂standardGaussian ι) :=
     calc
       _ ≤ ∫⁻ ω, ∫⁻ g, ENNReal.ofReal (P ω g) ∂standardGaussian ι ∂μ := lintegral_mono houter
@@ -61,6 +64,15 @@ theorem weighted_comparison {X : Ω → ι → ℝ} {K : ℝ} (hsg : SubGaussian
       (show Measurable F by unfold F; fun_prop).aestronglyMeasurable
       (Eventually.of_forall hf)).mp (ne_of_lt (hbound.trans_lt ENNReal.ofReal_lt_top))
   rw [← ofReal_integral_eq_lintegral_ofReal hfi (Eventually.of_forall hf)] at hbound
-  exact ⟨hfi, ((ENNReal.ofReal_le_ofReal_iff (integral_nonneg hv)).mp hbound).trans hvb⟩
+  exact ⟨hfi, (ENNReal.ofReal_le_ofReal_iff (integral_nonneg hv)).mp hbound⟩
+
+theorem weighted_comparison {X : Ω → ι → ℝ} {K : ℝ} (hsg : SubGaussianMGF μ X K)
+    (hm : Measurable X) {a s b : ι → ℝ} (ha : ∀ i, K^2 * (a i)^2 / 2 = s i)
+    (hs : ∀ i, 0 < 1 - 2*s i) (hb : ∀ i, 0 ≤ b i) {l : ℝ} (hl : 0 < l) :
+    let F := fun ω => (∑ i, b i * (a i * X ω i)^2) * exp ((∑ i, (a i * X ω i)^2)/2)
+    Integrable F μ ∧ (∫ ω, F ω ∂μ) ≤ weightedBound s b l := by
+  obtain ⟨hvi, hvb⟩ := weighted_gaussian_upper hs hb hl
+  obtain ⟨hi, he⟩ := weighted_comparison_integral hsg hm ha hb hvi
+  exact ⟨hi, he.trans hvb⟩
 
 end SingularValueBounds.KL.GeneralUpper

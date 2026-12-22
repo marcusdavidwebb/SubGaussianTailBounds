@@ -42,7 +42,7 @@ lemma spectralTail_coord {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) (h2 : ∑ i, x
   linarith only [h,hr2,pow_le_pow_left₀ hk hki 2]
 
 lemma spectral_eta_cap {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) (h2 : ∑ i, x i^2=1)
-    {z : ℝ} (hz : 0 ≤ z) (hz1 : z ≤ 1) (hxz : ∀ i, x i^2 ≤ z) :
+    {z : ℝ} (hxz : ∀ i, x i^2 ≤ z) :
     (∑ i, x i^4) ≤ z^2+(1-z)^2 := by
   obtain ⟨t, ht⟩ := spectralTop_exists x
   by_cases hhalf : x t^2 ≤ 1/2

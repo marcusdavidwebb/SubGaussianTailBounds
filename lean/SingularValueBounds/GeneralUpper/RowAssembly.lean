@@ -11,10 +11,13 @@ noncomputable section
 variable {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
   [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-lemma levelCoeff_nonneg {m g : ℝ} (hmg : Level m g) : 0 ≤ g := by
+lemma levelCoeff_pos {m g : ℝ} (hmg : Level m g) : 0 < g := by
   rcases hmg with ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ |
     ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ |
     ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> norm_num
+
+lemma levelCoeff_nonneg {m g : ℝ} (hmg : Level m g) : 0 ≤ g :=
+  (levelCoeff_pos hmg).le
 
 /-- The normalized moments yield the unscaled MGF used by the barrier process. -/
 theorem row_from_moments {X : Ω → ι → ℝ} {K : ℝ}
