@@ -541,6 +541,13 @@ import SingularValueBounds.GeneralUpper.RowMoments
 import SingularValueBounds.GeneralUpper.Row
 import SingularValueBounds.GeneralUpper.Result
 import SingularValueBounds.Canonical.ImprovedUnit
+import SingularValueBounds.Lower.Levels
+import SingularValueBounds.Lower.LevelSound
+import SingularValueBounds.Lower.LevelTree
+import SingularValueBounds.Lower.Ramps
+import SingularValueBounds.Lower.Mass
+import SingularValueBounds.Lower.MomentRatio
+import SingularValueBounds.Lower.Single
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
