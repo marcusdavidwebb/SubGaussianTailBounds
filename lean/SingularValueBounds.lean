@@ -551,7 +551,10 @@ import SingularValueBounds.LowerEntropy.Expectation
 import SingularValueBounds.LowerSupport.Basic
 import SingularValueBounds.LowerSupport.Statement
 import SingularValueBounds.LowerSupport.ScoreDefs
+import SingularValueBounds.Lower.Lift
+import SingularValueBounds.Lower.Entries
 import SingularValueBounds.LowerGeometry.Spectral
+import SingularValueBounds.Lower.Partition
 import SingularValueBounds.LowerEntropy.Spread
 import SingularValueBounds.LowerGeometry.Diagonal
 import SingularValueBounds.LowerGeometry.PowerCaps
@@ -563,6 +566,7 @@ import SingularValueBounds.LowerGeometry.MomentFixed
 import SingularValueBounds.LowerGeometry.MomentRatioFixed
 import SingularValueBounds.LowerGeometry.MomentCertificate
 import SingularValueBounds.LowerSupport.Data
+import SingularValueBounds.Lower.Cells
 import SingularValueBounds.LowerEntropy.Tilt
 import SingularValueBounds.LowerEntropy.Prior
 import SingularValueBounds.LowerEntropy.Tests
@@ -571,11 +575,14 @@ import SingularValueBounds.LowerEntropy.Assembly
 import SingularValueBounds.LowerEntropy.Bounds
 import SingularValueBounds.LowerGeometry.MomentEndpoints
 import SingularValueBounds.LowerGeometry.MomentSound
+import SingularValueBounds.Lower.FromBox
 import SingularValueBounds.LowerSupport.Log
 import SingularValueBounds.LowerSupport.Floor
 import SingularValueBounds.LowerSupport.ScorePoint
 import SingularValueBounds.LowerSupport.Scores
+import SingularValueBounds.Lower.ApplyScores
 import SingularValueBounds.Lower.Single
+import SingularValueBounds.Lower.Conclusion
 import SingularValueBounds.LowerSupport.Score
 import SingularValueBounds.LowerSupport.ScorePack
 import SingularValueBounds.LowerSupport.Segment
@@ -605,6 +612,7 @@ import SingularValueBounds.LowerSupport.Evidence170
 import SingularValueBounds.LowerSupport.Evidence180
 import SingularValueBounds.LowerSupport.Evidence190
 import SingularValueBounds.LowerSupport.All
+import SingularValueBounds.Lower.Assembly
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
