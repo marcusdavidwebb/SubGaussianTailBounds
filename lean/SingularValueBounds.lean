@@ -559,6 +559,7 @@ import SingularValueBounds.LowerGeometry.HigherRatio
 import SingularValueBounds.LowerGeometry.MomentFixed
 import SingularValueBounds.LowerGeometry.MomentRatioFixed
 import SingularValueBounds.LowerGeometry.MomentCertificate
+import SingularValueBounds.LowerSupport.Data
 import SingularValueBounds.LowerGeometry.MomentEndpoints
 import SingularValueBounds.LowerGeometry.MomentSound
 import SingularValueBounds.LowerSupport.Log
@@ -574,6 +575,27 @@ import SingularValueBounds.LowerSupport.Endpoint
 import SingularValueBounds.LowerSupport.Check
 import SingularValueBounds.LowerSupport.Interpolation
 import SingularValueBounds.LowerSupport.Sound
+import SingularValueBounds.LowerSupport.Evidence000
+import SingularValueBounds.LowerSupport.Evidence010
+import SingularValueBounds.LowerSupport.Evidence020
+import SingularValueBounds.LowerSupport.Evidence030
+import SingularValueBounds.LowerSupport.Evidence040
+import SingularValueBounds.LowerSupport.Evidence050
+import SingularValueBounds.LowerSupport.Evidence060
+import SingularValueBounds.LowerSupport.Evidence070
+import SingularValueBounds.LowerSupport.Evidence080
+import SingularValueBounds.LowerSupport.Evidence090
+import SingularValueBounds.LowerSupport.Evidence100
+import SingularValueBounds.LowerSupport.Evidence110
+import SingularValueBounds.LowerSupport.Evidence120
+import SingularValueBounds.LowerSupport.Evidence130
+import SingularValueBounds.LowerSupport.Evidence140
+import SingularValueBounds.LowerSupport.Evidence150
+import SingularValueBounds.LowerSupport.Evidence160
+import SingularValueBounds.LowerSupport.Evidence170
+import SingularValueBounds.LowerSupport.Evidence180
+import SingularValueBounds.LowerSupport.Evidence190
+import SingularValueBounds.LowerSupport.All
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
