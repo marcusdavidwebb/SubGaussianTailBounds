@@ -411,6 +411,13 @@ import SingularValueBounds.Lower.Reachable
 import SingularValueBounds.Lower.Iteration
 import SingularValueBounds.Lower.Average
 import SingularValueBounds.Lower.Excess
+import SingularValueBounds.GeneralUpper.UniformPower
+import SingularValueBounds.GeneralUpper.Pack
+import SingularValueBounds.GeneralUpper.Pade
+import SingularValueBounds.GeneralUpper.Frac
+import SingularValueBounds.GeneralUpper.Grade
+import SingularValueBounds.GeneralUpper.Curve
+import SingularValueBounds.GeneralUpper.CurvePack
 import SingularValueBounds.UnitLower.Multiplicity
 import SingularValueBounds.UnitLower.ScalarShape
 
