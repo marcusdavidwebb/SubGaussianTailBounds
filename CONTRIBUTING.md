@@ -3,7 +3,7 @@
 Prove both complete propositions in [MainTheoremStatement.lean](MainTheoremStatement.lean)
 for arbitrary sample-space universe `u`, at the jointly specified quartets in
 [Constants.lean](lean/SingularValueBounds/Canonical/Constants.lean). Preserve all
-hypotheses, coefficient positivity, normalization, dimensions, singular-value
+hypotheses, coefficient non-negativity, normalization, dimensions, singular-value
 conventions, non-strict events, endpoints and probability bounds. Numerical
 obligations must be Lean proofs, with only `propext`, `Classical.choice` and
 `Quot.sound` as foundational axioms.
