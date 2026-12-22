@@ -441,6 +441,11 @@ import SingularValueBounds.UnitLower.Uniform
 import SingularValueBounds.GeneralUpper.CurveCertificate
 import SingularValueBounds.GeneralUpper.CurveEndpoint
 import SingularValueBounds.GeneralUpper.CurveEvidence
+import SingularValueBounds.GeneralUpper.Shift
+import SingularValueBounds.GeneralUpper.ShiftLog
+import SingularValueBounds.GeneralUpper.ShiftFirst
+import SingularValueBounds.GeneralUpper.ShiftComparison
+import SingularValueBounds.GeneralUpper.ShiftTail
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
