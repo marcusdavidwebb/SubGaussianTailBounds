@@ -546,6 +546,9 @@ import SingularValueBounds.Lower.LevelSound
 import SingularValueBounds.Lower.LevelTree
 import SingularValueBounds.Lower.Ramps
 import SingularValueBounds.Lower.Mass
+import SingularValueBounds.LowerSupport.Basic
+import SingularValueBounds.LowerSupport.Statement
+import SingularValueBounds.LowerSupport.ScoreDefs
 import SingularValueBounds.LowerGeometry.Spectral
 import SingularValueBounds.LowerGeometry.Diagonal
 import SingularValueBounds.LowerGeometry.PowerCaps
@@ -558,7 +561,19 @@ import SingularValueBounds.LowerGeometry.MomentRatioFixed
 import SingularValueBounds.LowerGeometry.MomentCertificate
 import SingularValueBounds.LowerGeometry.MomentEndpoints
 import SingularValueBounds.LowerGeometry.MomentSound
+import SingularValueBounds.LowerSupport.Log
+import SingularValueBounds.LowerSupport.Floor
+import SingularValueBounds.LowerSupport.ScorePoint
+import SingularValueBounds.LowerSupport.Scores
 import SingularValueBounds.Lower.Single
+import SingularValueBounds.LowerSupport.Score
+import SingularValueBounds.LowerSupport.ScorePack
+import SingularValueBounds.LowerSupport.Segment
+import SingularValueBounds.LowerSupport.Domain
+import SingularValueBounds.LowerSupport.Endpoint
+import SingularValueBounds.LowerSupport.Check
+import SingularValueBounds.LowerSupport.Interpolation
+import SingularValueBounds.LowerSupport.Sound
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
