@@ -390,6 +390,15 @@ import SingularValueBounds.UnitLower.Spectrum
 import SingularValueBounds.UnitLower.Forms
 import SingularValueBounds.UnitLower.Weights
 import SingularValueBounds.UnitLower.Denominator
+import SingularValueBounds.GeneralUpper.Barrier
+import SingularValueBounds.GeneralUpper.BarrierBudget
+import SingularValueBounds.GeneralUpper.BarrierCap
+import SingularValueBounds.GeneralUpper.BarrierData
+import SingularValueBounds.GeneralUpper.BarrierLayers
+import SingularValueBounds.GeneralUpper.BarrierProfile
+import SingularValueBounds.GeneralUpper.BarrierResult
+import SingularValueBounds.GeneralUpper.BarrierShape
+import SingularValueBounds.GeneralUpper.BarrierTransfer
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
