@@ -537,6 +537,9 @@ import SingularValueBounds.GeneralUpper.MomTestsGenerated
 import SingularValueBounds.GeneralUpper.MomCompleteData
 import SingularValueBounds.GeneralUpper.MomVerified
 import SingularValueBounds.GeneralUpper.Moments
+import SingularValueBounds.GeneralUpper.RowMoments
+import SingularValueBounds.GeneralUpper.Row
+import SingularValueBounds.GeneralUpper.Result
 import SingularValueBounds.Canonical.ImprovedUnit
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
