@@ -41,6 +41,8 @@ jobs:
           python3 scripts/generate_unit_lower.py --check
           python3 scripts/generate_general_upper.py --check
           python3 scripts/generate_general_upper_moments.py --check
+          python3 scripts/generate_lower_support.py --check
+          python3 scripts/generate_general_lower.py --check
       - name: Administrative regression tests
         run: python3 -m unittest discover -s tests -v
 # This job neither installs Lean nor verifies proofs. Run ./lean/verify.sh locally.
