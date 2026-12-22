@@ -463,6 +463,16 @@ import SingularValueBounds.GeneralUpper.EnvelopeCheck
 import SingularValueBounds.GeneralUpper.MeanCosts
 import SingularValueBounds.GeneralUpper.MeanPrior
 import SingularValueBounds.GeneralUpper.MeanTangent
+import SingularValueBounds.UnitLower.Arithmetic
+import SingularValueBounds.UnitLower.SurvivalCells
+import SingularValueBounds.UnitLower.ApplySurvival
+import SingularValueBounds.UnitLower.GainCells
+import SingularValueBounds.UnitLower.MiddleProfile
+import SingularValueBounds.UnitLower.AreaCells
+import SingularValueBounds.UnitLower.TransformCells
+import SingularValueBounds.UnitLower.Cover
+import SingularValueBounds.UnitLower.BandParameters
+import SingularValueBounds.UnitLower.ApplyTransform
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
