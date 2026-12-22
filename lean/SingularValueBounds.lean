@@ -429,6 +429,15 @@ import SingularValueBounds.Lower.GaussianLinear
 import SingularValueBounds.Lower.GaussianRecurrence
 import SingularValueBounds.Lower.GaussianAverage
 import SingularValueBounds.Lower.Higher
+import SingularValueBounds.UnitLower.Correction
+import SingularValueBounds.UnitLower.Envelope
+import SingularValueBounds.UnitLower.Large
+import SingularValueBounds.UnitLower.Mixed
+import SingularValueBounds.UnitLower.Moments
+import SingularValueBounds.UnitLower.Rational
+import SingularValueBounds.UnitLower.Rows
+import SingularValueBounds.UnitLower.Slack
+import SingularValueBounds.UnitLower.Uniform
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
