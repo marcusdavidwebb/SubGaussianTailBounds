@@ -457,6 +457,12 @@ import SingularValueBounds.UnitLower.Analytic
 import SingularValueBounds.GeneralUpper.MomBasic
 import SingularValueBounds.GeneralUpper.MomTransfer
 import SingularValueBounds.GeneralUpper.MomShape
+import SingularValueBounds.GeneralUpper.MeanConvex
+import SingularValueBounds.GeneralUpper.Envelope
+import SingularValueBounds.GeneralUpper.EnvelopeCheck
+import SingularValueBounds.GeneralUpper.MeanCosts
+import SingularValueBounds.GeneralUpper.MeanPrior
+import SingularValueBounds.GeneralUpper.MeanTangent
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
