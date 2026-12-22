@@ -505,6 +505,25 @@ import SingularValueBounds.GeneralUpper.MomCurveData
 import SingularValueBounds.GeneralUpper.MomCoverageShape
 import SingularValueBounds.GeneralUpper.MeanTop
 import SingularValueBounds.GeneralUpper.MeanLarge
+import SingularValueBounds.GeneralUpper.ProfileLarge
+import SingularValueBounds.GeneralUpper.MeanSplit
+import SingularValueBounds.GeneralUpper.Profile120
+import SingularValueBounds.GeneralUpper.Profile160
+import SingularValueBounds.GeneralUpper.Profile220
+import SingularValueBounds.GeneralUpper.Profile250
+import SingularValueBounds.GeneralUpper.Profile320
+import SingularValueBounds.GeneralUpper.Profile380
+import SingularValueBounds.GeneralUpper.Profile450
+import SingularValueBounds.GeneralUpper.Profile510
+import SingularValueBounds.GeneralUpper.Profile580
+import SingularValueBounds.GeneralUpper.Profile650
+import SingularValueBounds.GeneralUpper.Profile700
+import SingularValueBounds.GeneralUpper.Profile750
+import SingularValueBounds.GeneralUpper.Profile800
+import SingularValueBounds.GeneralUpper.Profile850
+import SingularValueBounds.GeneralUpper.Profile950
+import SingularValueBounds.GeneralUpper.Profile1000
+import SingularValueBounds.GeneralUpper.Mean
 import SingularValueBounds.Canonical.ImprovedUnit
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
