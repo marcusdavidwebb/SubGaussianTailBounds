@@ -22,3 +22,18 @@ novelty assessments remain unresolved, including the selector/Gaussian
 spectral-limit discussion and the sparse example recorded as inherited from
 Jeong–Li–Plan–Yılmaz. See the [archived provenance](https://github.com/marcusdavidwebb/SubGaussianTailBounds/blob/480fa4b70f12c1362c88c7e05abce1a853f91bb9/docs/PROVENANCE.md)
 for details.
+
+## Improved singular-value bounds — 22 December 2026
+
+Marcus Webb supplied this historical account.
+
+> Marcus Webb directed Codex GPT-6.3 Astra throughout the development of the improved bounds and their Lean formalisation.
+
+In this contribution Codex adapted supplied arguments and Lean sources.
+A GPT-6.2 Sol worker separated the unit upper proof from the previous
+two-sided result. GPT-6.3 Astra workers developed the general upper estimates
+and the lower determinant argument. The lead developed the compressed shift
+identity, integrated the proofs and checked the verifier changes. Lean checks
+proof terms. Python and C++ support numerical exploration and reproducibility,
+and Wolfram helped check algebra. These tools supply no trusted numerical
+premises. This record implies no human review or new claim of priority.

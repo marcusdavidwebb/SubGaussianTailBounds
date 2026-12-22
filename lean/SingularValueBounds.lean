@@ -336,6 +336,34 @@ import SingularValueBounds.Spectral.Continuity
 import SingularValueBounds.Spectral.Scalar
 import SingularValueBounds.SpectralConcentration.Chernoff
 import SingularValueBounds.SpectralConcentration.Rows
+import SingularValueBounds.UnitUpper.Abel
+import SingularValueBounds.UnitUpper.Blocks
+import SingularValueBounds.UnitUpper.CommonPolynomial
+import SingularValueBounds.UnitUpper.Density
+import SingularValueBounds.UnitUpper.Differences
+import SingularValueBounds.UnitUpper.Directions
+import SingularValueBounds.UnitUpper.Displacement
+import SingularValueBounds.UnitUpper.IndividualRows
+import SingularValueBounds.UnitUpper.Laguerre
+import SingularValueBounds.UnitUpper.MixedStopping
+import SingularValueBounds.UnitUpper.NearEdge
+import SingularValueBounds.UnitUpper.Normalisation
+import SingularValueBounds.UnitUpper.Perturbation
+import SingularValueBounds.UnitUpper.Projection
+import SingularValueBounds.UnitUpper.Radial
+import SingularValueBounds.UnitUpper.Reference
+import SingularValueBounds.UnitUpper.RootOrder
+import SingularValueBounds.UnitUpper.Rotation
+import SingularValueBounds.UnitUpper.SphericalBound
+import SingularValueBounds.UnitUpper.SphericalMoments
+import SingularValueBounds.UnitUpper.Stopping
+import SingularValueBounds.UnitUpper.TiltedRows
+import SingularValueBounds.UnitUpper.Trace
+import SingularValueBounds.UnitUpper.Translations
+import SingularValueBounds.UnitUpper.UpperTails
+import SingularValueBounds.UnitUpper.Variance
+import SingularValueBounds.UnitUpper.Variation
+import SingularValueBounds.UnitUpper.Volumes
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
