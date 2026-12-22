@@ -378,6 +378,11 @@ import SingularValueBounds.Lower.Profile
 import SingularValueBounds.Lower.Ratio
 import SingularValueBounds.Lower.Spectrum
 import SingularValueBounds.Lower.Transfer
+import SingularValueBounds.UnitLower.Stability
+import SingularValueBounds.UnitLower.Crossing
+import SingularValueBounds.UnitLower.Stopping
+import SingularValueBounds.UnitLower.Laguerre
+import SingularValueBounds.UnitLower.Determinant
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
