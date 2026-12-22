@@ -418,6 +418,11 @@ import SingularValueBounds.GeneralUpper.Frac
 import SingularValueBounds.GeneralUpper.Grade
 import SingularValueBounds.GeneralUpper.Curve
 import SingularValueBounds.GeneralUpper.CurvePack
+import SingularValueBounds.GeneralUpper.RowTail
+import SingularValueBounds.GeneralUpper.RowScalar
+import SingularValueBounds.GeneralUpper.RowHigher
+import SingularValueBounds.GeneralUpper.RowAssembly
+import SingularValueBounds.GeneralUpper.ShiftData
 import SingularValueBounds.UnitLower.Multiplicity
 import SingularValueBounds.UnitLower.ScalarShape
 
