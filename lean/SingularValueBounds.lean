@@ -407,6 +407,10 @@ import SingularValueBounds.GeneralUpper.SignAverage
 import SingularValueBounds.GeneralUpper.Signs
 import SingularValueBounds.GeneralUpper.Weighted
 import SingularValueBounds.GeneralUpper.WeightedComparison
+import SingularValueBounds.Lower.Reachable
+import SingularValueBounds.Lower.Iteration
+import SingularValueBounds.Lower.Average
+import SingularValueBounds.Lower.Excess
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
