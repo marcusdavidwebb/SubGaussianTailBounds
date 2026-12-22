@@ -446,6 +446,10 @@ import SingularValueBounds.GeneralUpper.ShiftLog
 import SingularValueBounds.GeneralUpper.ShiftFirst
 import SingularValueBounds.GeneralUpper.ShiftComparison
 import SingularValueBounds.GeneralUpper.ShiftTail
+import SingularValueBounds.Lower.Early
+import SingularValueBounds.Lower.EarlyIntegral
+import SingularValueBounds.Lower.EarlySum
+import SingularValueBounds.Lower.EarlyTransfer
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
