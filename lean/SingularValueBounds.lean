@@ -411,6 +411,8 @@ import SingularValueBounds.Lower.Reachable
 import SingularValueBounds.Lower.Iteration
 import SingularValueBounds.Lower.Average
 import SingularValueBounds.Lower.Excess
+import SingularValueBounds.UnitLower.Multiplicity
+import SingularValueBounds.UnitLower.ScalarShape
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
