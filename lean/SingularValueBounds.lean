@@ -336,6 +336,8 @@ import SingularValueBounds.Spectral.Continuity
 import SingularValueBounds.Spectral.Scalar
 import SingularValueBounds.SpectralConcentration.Chernoff
 import SingularValueBounds.SpectralConcentration.Rows
+import SingularValueBounds.GeneralUpper.Fourth
+import SingularValueBounds.Lower.Compression
 import SingularValueBounds.UnitUpper.Abel
 import SingularValueBounds.UnitUpper.Blocks
 import SingularValueBounds.UnitUpper.CommonPolynomial
