@@ -24,7 +24,7 @@ componentwise comparison protocol.
 
 `lake build SingularValueBounds.CheckStatements` compiles the two displayed
 numerical claims, the four slope obstructions and both formulations of
-the [resolvent proof](MANUSCRIPT.md).
+[Theorem 1.1 in Webb--Lynch-Davies' Sharp tail bounds paper](MANUSCRIPT.md).
 The manuscript family imports only its own modules, the root statement and
 the trusted library dependencies. Keep its proof guide and proof paths in
 sync with mathematical changes. Run `./lean/check-statements.sh` while

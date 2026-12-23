@@ -57,7 +57,7 @@ The exact real-slope arguments are distinguished from the formal results
 in [OPTIMALITY.md](OPTIMALITY.md). Human review, authorship and priority
 remain separate questions.
 
-## Resolvent proof of Theorem 1.1 — 23 December 2026
+## The proof of Theorem 1.1 in Webb--Lynch-Davies' Sharp tail bounds paper — 23 December 2026
 
 Marcus Webb supplied the mathematical argument from the joint manuscript
 with Morgan Lynch-Davies and the specification for its independent Lean

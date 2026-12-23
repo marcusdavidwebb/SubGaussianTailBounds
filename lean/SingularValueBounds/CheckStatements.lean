@@ -5,8 +5,8 @@ import SingularValueBounds.Optimality.Results
 
 /-!
 The eight exact targets use the predicates of the root statement. They cover
-the two numerical bounds, the symbolic and existential formulations of the
-resolvent proof, and the four independent obstructions. The decimal literals
+the two numerical bounds, the symbolic and existential formulations of
+Theorem 1.1, and the four independent obstructions. The decimal literals
 are exact real numbers. The universe `u` is arbitrary.
 
 The numeric coefficients come from `Canonical/Constants.lean`. The symbolic

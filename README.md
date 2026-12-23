@@ -24,7 +24,7 @@ lake build SingularValueBounds.Manuscript.Results
 
 The [explicit constants](#admissible-constants) in (1.3)–(1.4) come from
 [separate numerical proofs](#numerical-proofs-of-13-and-14). Both approaches use the same
-[theorem statement](MainTheoremStatement.lean). The resolvent proof above
+[theorem statement](MainTheoremStatement.lean). The proof in the paper
 uses no lemmas from the numerical proofs. See [optimality of the slopes](OPTIMALITY.md)
 for the proof that the displayed slopes are the smallest admissible multiples
 of $0.01$.
@@ -95,7 +95,7 @@ only.
 
 ## Proof overview
 
-### Resolvent proof of Theorem 1.1
+### The proof of Theorem 1.1 in Webb--Lynch-Davies' Sharp tail bounds paper
 
 [Section 2](MANUSCRIPT.md#section-2) constructs two barriers for the growing
 Gram matrix. [Section 3](MANUSCRIPT.md#section-3) proves the one-row estimate

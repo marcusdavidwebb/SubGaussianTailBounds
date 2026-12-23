@@ -1,4 +1,4 @@
-# The proof of Theorem 1.1 in Lean
+# The proof of Theorem 1.1 in Webb--Lynch-Davies' Sharp tail bounds paper
 
 Start with the [statement](#theorem-11),
 [Section 2](#section-2) or [Section 3](#section-3). For a particular equation,
@@ -63,7 +63,7 @@ Follow these three steps to see how the proof uses it.
    is called `hb`. The proof uses `hb false` for the lower tail and `hb true`
    for the upper tail.
 
-Write $F=\lVert R\rVert_F$, $R_s=(R^{-1}+sI)^{-1}$ and $\Phi(R)=\operatorname{tr}R+C_0LF$. For the shared parameters put $p=K^2\varepsilon$ and $D=C_0K^2L$.
+Write $F=\lVert R\rVert_F$, $R_s=(R^{-1}+sI)^{-1}$ and $\Phi(R)=\mathrm{tr}(R)+C_0LF$. For the shared parameters put $p=K^2\varepsilon$ and $D=C_0K^2L$.
 
 For a deterministic positive definite $R$ and a single row $a$, the two shifts
 solve a trace equation on the positive definite domain. In order from lower
@@ -138,9 +138,9 @@ The forms are [`U`](lean/SingularValueBounds/Manuscript/Basic.lean#L39) and [`V`
 
 | In the paper | Lean | Main inputs |
 |---|---|---|
-| §§2–3. $F>0$ for $R\succ0$ and $\operatorname{tr}(R^2)=F^2$ | [`fro_pos`](lean/SingularValueBounds/Manuscript/Basic.lean#L24), [`trace_sq_eq_fro_sq`](lean/SingularValueBounds/Manuscript/Basic.lean#L27) | [`fro_eq_frobNorm`](lean/SingularValueBounds/Manuscript/Basic.lean#L21) and the Hermitian trace formula |
+| §§2–3. $F>0$ for $R\succ0$ and $\mathrm{tr}(R^2)=F^2$ | [`fro_pos`](lean/SingularValueBounds/Manuscript/Basic.lean#L24), [`trace_sq_eq_fro_sq`](lean/SingularValueBounds/Manuscript/Basic.lean#L27) | [`fro_eq_frobNorm`](lean/SingularValueBounds/Manuscript/Basic.lean#L21) and the Hermitian trace formula |
 | Diagonalise the scalar displacement in one basis | [`basisDiag_spectral`](lean/SingularValueBounds/Manuscript/Resolvent.lean#L43), [`resolvent_basisDiag`](lean/SingularValueBounds/Manuscript/Resolvent.lean#L92) | Spectral theorem, [`basisDiag_add_scalar`](lean/SingularValueBounds/Manuscript/Resolvent.lean#L59), [`basisDiag_inv`](lean/SingularValueBounds/Manuscript/Resolvent.lean#L76) |
-| §§2–3. Solve $\operatorname{tr}T+c\lVert T\rVert_F=\varepsilon$ for $T=(B+sI)^{-1}$ in the positive domain | [`profile_exists`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L95), [`balance_spec`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L118) | [`continuousAt_profile`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L29), [`profile_pole`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L76), [`profile_atTop`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L59) and the intermediate value theorem |
+| §§2–3. Solve $\mathrm{tr}(T)+c\lVert T\rVert_F=\varepsilon$ for $T=(B+sI)^{-1}$ in the positive domain | [`profile_exists`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L95), [`balance_spec`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L118) | [`continuousAt_profile`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L29), [`profile_pole`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L76), [`profile_atTop`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L59) and the intermediate value theorem |
 | §§2–3. Joint continuity on the positive domain and measurability after extending by zero | [`continuousOn_shifts`](lean/SingularValueBounds/Manuscript/Shifts.lean#L104), [`measurable_deltaMinus`](lean/SingularValueBounds/Manuscript/Shifts.lean#L146), [`measurable_deltaPlus`](lean/SingularValueBounds/Manuscript/Shifts.lean#L155) | [`tendsto_balance`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L195) brackets the root using [`eventually_profile`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L184) and [`quadratic_pos_open`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L144). [`measurableSet_posDef`](lean/SingularValueBounds/Manuscript/ResolventRoot.lean#L167) handles the extension |
 | Continuity in the row at fixed $R$ | [`continuous_deltaMinus`](lean/SingularValueBounds/Manuscript/Shifts.lean#L140), [`continuous_deltaPlus`](lean/SingularValueBounds/Manuscript/Shifts.lean#L143) | [`continuousOn_shifts`](lean/SingularValueBounds/Manuscript/Shifts.lean#L104) at fixed $R$ |
 | (3.1). $U\ge0$ and $\mathbb E U=1$ | [`U_nonneg`](lean/SingularValueBounds/Manuscript/Projection.lean#L32), [`U_mean`](lean/SingularValueBounds/Manuscript/Projection.lean#L37) | Isotropy, integrability of the quadratic form and [`trace_sq_eq_fro_sq`](lean/SingularValueBounds/Manuscript/Basic.lean#L27) |
@@ -236,7 +236,7 @@ proved by the barrier, so atoms at zero are covered.
 * [Hsu, Kakade and Zhang (2012)](https://doi.org/10.1214/ECP.v17-2079),
   p. 3, (2.1) and Remark 2.3. With zero mean, proxy $K^2$ and Gram matrix $B$,
   Gaussian linearisation bounds the log MGF of $a^\top B a$ by
-  $\lambda K^2\operatorname{tr}B+\lambda^2K^4\lVert B\rVert_F^2/(1-2\lambda K^2\lVert B\rVert_2)$
+  $\lambda K^2\mathrm{tr}(B)+\lambda^2K^4\lVert B\rVert_F^2/(1-2\lambda K^2\lVert B\rVert_2)$
   for $\lambda\ge0$ with $2\lambda K^2\lVert B\rVert_2<1$. The proof diagonalises
   $B$ and uses the public Gaussian transforms. In the weighted estimate the
   rescaled elementary inequality $2xy\le x^2+y^2$ gives the Cauchy–Schwarz step.
@@ -249,7 +249,7 @@ proved by the barrier, so atoms at zero are covered.
   pp. 874–875 and 886, Lemmas 3.5 and 4.7. These estimates charge their
   integer corrections to drops of the trace. Here the continuous least
   correction is charged to the drop of the reciprocal slack
-  $1/(\varepsilon-\operatorname{tr}R)$, giving $C_0L\sqrt n/\varepsilon$.
+  $1/(\varepsilon-\mathrm{tr}(R))$, giving $C_0L\sqrt n/\varepsilon$.
 
 ## Check the proof locally
 
