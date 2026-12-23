@@ -49,7 +49,10 @@ policy_before="$(shasum -a 256 "${protected_files[@]}")"
 SECONDS=0
 cd "$work_dir"
 build_args=(--source-root "$source_root" --work-dir "$work_dir" --elan "$elan_bin")
-if $focused; then build_args+=(--target SingularValueBounds.Canonical.Results); fi
+if $focused; then
+  build_args+=(--target SingularValueBounds.Canonical.Results
+    --target SingularValueBounds.Optimality.Results --target SingularValueBounds.CheckStatements)
+fi
 python3 "$source_root/scripts/build_lean_modules.py" "${build_args[@]}"
 printf 'BUILD_PHASE_SECONDS %s\n' "$SECONDS"
 cd "$check_dir"
@@ -78,7 +81,7 @@ cp "$snapshot_file" "$check_dir/inputs.json"
 read -r inputs_hash _ < <(shasum -a 256 "$check_dir/inputs.json")
 printf 'CHECKED_INPUTS_SHA256 %s\n' "$inputs_hash"
 if $focused; then
-  printf '%s\n' 'PASS: the two stated Lean propositions, exact universes and allowed axioms.'
+  printf '%s\n' 'PASS: all six stated Lean propositions, exact universes and allowed axioms.'
 else
-  printf '%s\n' 'PASS: both canonical Lean results, full independent kernel replay, source coverage and allowed axioms.'
+  printf '%s\n' 'PASS: all six Lean results, full independent kernel replay, source coverage and allowed axioms.'
 fi
