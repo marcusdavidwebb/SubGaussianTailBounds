@@ -2,8 +2,8 @@
 
 This repository accompanies the paper *Sharp tail bounds for the extreme singular values of sub-Gaussian matrices*, by Marcus Webb and Morgan Lynch-Davies (in preparation).
 
-It supplies complete Lean proofs at explicit admissible constants. No optimality
-is claimed. Contributions may improve the argument, its checking cost or the constants.
+It supplies Lean proofs of explicit tail bounds and of the optimality of the
+slopes on the grid of hundredths.
 
 ## Theorem
 
@@ -39,6 +39,16 @@ For either quartet $(\alpha,\beta,\gamma,\delta)$ in the table below and every $
 | General: $K \ge 1$ | 2.45 | 1.58 | 1.94 | 1.12 |
 | Unit: $K = 1$ | 0.42 | 1.12 | 0.00 | 1.00 |
 
+## Optimality of the slopes
+
+In each regime, the displayed values of $\beta$ and $\delta$ are the smallest
+admissible multiples of $0.01$. Reducing either by $0.01$ fails even for a
+single column, however large the fixed additive correction is. Lean verifies
+both the bounds and these four obstructions.
+
+[Exact slopes and proofs](OPTIMALITY.md) explains the real-valued optima
+and what is known about the intercepts.
+
 ## Formalization and checking
 
 [MainTheoremStatement.lean](MainTheoremStatement.lean) is the authoritative root
@@ -49,7 +59,7 @@ sample-space universe `u`. The eight exact rational coefficients come from
 [Constants.lean](lean/SingularValueBounds/Canonical/Constants.lean); the table above
 and the TeX/PDF are generated presentations of those values.
 
-To compile the two displayed claims with Lake, install [Elan](https://github.com/leanprover/elan),
+To compile all six claims with Lake, install [Elan](https://github.com/leanprover/elan),
 then run:
 
 ```sh
@@ -65,9 +75,11 @@ dependencies and build outputs in the checkout's `.lake` directory. See
 [setup](lean/README.md) for prerequisites and the external-workspace alternative.
 
 [CheckStatements.lean](lean/SingularValueBounds/CheckStatements.lean) displays
-the two exact claims and applies their proofs. Its proposition definitions are in
-the actual root statement linked above. The default Lake target is this module;
-it can also be selected explicitly with `lake build SingularValueBounds.CheckStatements`.
+the two bounds and the four impossibility results with their exact types.
+[Optimality/Results.lean](lean/SingularValueBounds/Optimality/Results.lean)
+combines them to prove the four grid minima. The default Lake target is
+`SingularValueBounds.CheckStatements`. To select it explicitly, run
+`lake build SingularValueBounds.CheckStatements`.
 Lake may reuse compiled imports and project
 artifacts; a build alone does not perform the separate audits below.
 Lake's own scheduler can use substantial memory. The focused audit below uses a
@@ -76,7 +88,7 @@ bounded build scheduler, with its own external setup described in the setup guid
 From the repository root, the stronger checks are:
 
 ```sh
-./lean/check-statements.sh  # build and audit the two exact propositions
+./lean/check-statements.sh  # build and audit the six exact propositions
 ./lean/verify.sh            # also independently replay every maintained module
 ```
 
