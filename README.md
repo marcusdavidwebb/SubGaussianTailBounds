@@ -36,8 +36,8 @@ For either quartet $(\alpha,\beta,\gamma,\delta)$ in the table below and every $
 
 | Regime | $\alpha$ | $\beta$ | $\gamma$ | $\delta$ |
 |---|---:|---:|---:|---:|
-| General: $K \ge 1$ | 3.84 | 1.58 | 2.35 | 1.50 |
-| Unit: $K = 1$ | 1.32 | 1.12 | 2.32 | 1.42 |
+| General: $K \ge 1$ | 2.45 | 1.58 | 1.94 | 1.12 |
+| Unit: $K = 1$ | 0.42 | 1.12 | 0.00 | 1.00 |
 
 ## Formalization and checking
 
@@ -86,13 +86,33 @@ The focused check trusts compiled imports; the full check independently replays
 maintained project modules. CI runs lightweight administration only. See
 [setup](lean/README.md) and the [contribution guide](CONTRIBUTING.md).
 
-The proof transfers one-row lower and upper estimates through the matrix barrier
-argument. Exact finite certificates supply its remaining scalar and polynomial
-bounds. The canonical adapters prove correspondence of NLA-lib's isotropy,
-variance proxy `K²` and ordered singular values with the internal formulation,
-including zero singular values. [StatementEquivalence.lean](lean/SingularValueBounds/Canonical/StatementEquivalence.lean)
-also relates the current statement to the preceding expanded formulation at
-positive coefficients.
+## Proof overview
+
+* **Unit upper.** [The upper proof](lean/SingularValueBounds/UnitUpper/UpperTails.lean)
+  combines a stopped determinant, estimates of spherical averages and a
+  Gaussian tilt near the edge. It compares the tilted row moments individually,
+  so the row laws can differ. The threshold is exactly $\sqrt m+\sqrt n+t$.
+* **Unit lower.** [The lower proof](lean/SingularValueBounds/UnitLower/Result.lean)
+  combines a trace barrier with a stopped determinant at the first lower
+  crossing. In the intermediate range the kernel checks a partition of
+  the dimension, aspect ratio and displacement parameters.
+* **General upper.** [The row estimates](lean/SingularValueBounds/GeneralUpper/Row.lean)
+  use a fourth-moment bound at slope $1.113$, higher moments and a weighted
+  Gaussian comparison. [The barrier argument](lean/SingularValueBounds/GeneralUpper/BarrierResult.lean)
+  combines the estimates at 16 spectral levels and rounds the slope up to $1.12$.
+* **General lower.** [The compressed inverse](lean/SingularValueBounds/Lower/Spectrum.lean)
+  controls the cost of a row even at a pole of the unperturbed resolvent.
+  [The integrated bound](lean/SingularValueBounds/Lower/Assembly.lean)
+  uses Gaussian moment recurrences and affine bounds on the lengths of
+  superlevel sets to cover arbitrarily large dimensions.
+
+Both results use the measurable-row bridge in
+[StatementEquivalence.lean](lean/SingularValueBounds/Canonical/StatementEquivalence.lean).
+This bridge admits the zero unit upper intercept. The historical equivalences
+there retain their strict positivity assumptions. The proofs preserve the
+variance proxy $K^2$, ordered singular values including zeros, and equality
+in both events. The [verification guide](lean/README.md#verification-policy)
+describes the pinned imports and independent replay.
 
 ## Formal statement
 

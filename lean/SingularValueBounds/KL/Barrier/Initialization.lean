@@ -34,62 +34,6 @@ lemma scalarResolvent_frobenius (u : ℝ) (hu : 0 < u) :
   rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq_eq_abs, abs_of_pos (inv_pos.mpr hu)]
   rfl
 
-/-- Initial scalar distance for the constant cap. -/
-def initialDistance (n : ℕ) (K w b : ℝ) : ℝ := (K^2*n+w*Real.sqrt n)/b
-
-lemma initialDistance_pos {n : ℕ} (hn : 0 < n) (K : ℝ) {w b : ℝ}
-    (hw : 0 < w) (hb : 0 < b) : 0 < initialDistance n K w b := by
-  unfold initialDistance
-  exact div_pos (add_pos_of_nonneg_of_pos (mul_nonneg (sq_nonneg _) (Nat.cast_nonneg _))
-    (mul_pos hw (Real.sqrt_pos.mpr (Nat.cast_pos.mpr hn)))) hb
-
-lemma scalar_initial_cap (K : ℝ) {w b : ℝ} (hw : 0 < w) (hb : 0 < b) :
-    regularityCost K w
-      (scalarResolvent (ι := ι) (initialDistance (Fintype.card ι) K w b)
-        (initialDistance_pos Fintype.card_pos K hw hb)).1 = b := by
-  rw [regularityCost, scalarResolvent_trace, scalarResolvent_frobenius]
-  have hp := initialDistance_pos (n := Fintype.card ι) Fintype.card_pos K hw hb
-  unfold initialDistance at hp ⊢
-  field_simp
-
-lemma scalar_initial_trace_lt (K : ℝ) {w b : ℝ} (hw : 0 < w) (hb : 0 < b) :
-    K^2 * Matrix.trace
-      (scalarResolvent (ι := ι) (initialDistance (Fintype.card ι) K w b)
-        (initialDistance_pos Fintype.card_pos K hw hb)).1 < b := by
-  have he := scalar_initial_cap (ι := ι) K hw hb
-  have hf := frobenius_pos
-    (scalarResolvent (ι := ι) (initialDistance (Fintype.card ι) K w b)
-      (initialDistance_pos Fintype.card_pos K hw hb)).2
-  dsimp [regularityCost] at he
-  nlinarith [mul_pos hw hf]
-
-lemma scalar_initial_potential (K : ℝ) {w b : ℝ} (hw : 0 < w) (hb : 0 < b) :
-    traceBudgetPrimitive (K^2) w b
-      (Matrix.trace (scalarResolvent (ι := ι) (initialDistance (Fintype.card ι) K w b)
-        (initialDistance_pos Fintype.card_pos K hw hb)).1) =
-      w*Real.sqrt (Fintype.card ι)/b := by
-  rw [scalarResolvent_trace]
-  have hs : Real.sqrt (Fintype.card ι) ^ 2 = Fintype.card ι := Real.sq_sqrt (Nat.cast_nonneg _)
-  have hspos : 0 < Real.sqrt (Fintype.card ι) := Real.sqrt_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)
-  have hnum : K^2*(Fintype.card ι)+w*Real.sqrt (Fintype.card ι) ≠ 0 := by positivity
-  unfold traceBudgetPrimitive initialDistance
-  field_simp [hb.ne', hnum]
-  nlinarith only [congrArg (fun z : ℝ => w*z) hs]
-
-/-- Complete pathwise constant-profile correction budget. -/
-theorem constant_process_budget (K : ℝ) {w b : ℝ} (hw : 0 < w) (hb : 0 < b)
-    (upper : Bool) (x : ℕ → ι → ℝ) (m : ℕ) :
-    CorrectionBudget (Fintype.card ι) w b
-      ((constantCorrectionRule K hw.le hb).process upper
-        (scalarResolvent (initialDistance (Fintype.card ι) K w b)
-          (initialDistance_pos Fintype.card_pos K hw hb)) x m).outward := by
-  constructor
-  · exact CorrectionRule.process_outward_nonneg _ _ _ _ _
-  · have h := constant_process_outward_le K hw hb upper
-      (scalarResolvent (initialDistance (Fintype.card ι) K w b)
-        (initialDistance_pos Fintype.card_pos K hw hb)) x m (scalar_initial_trace_lt K hw hb)
-    rwa [scalar_initial_potential K hw hb] at h
-
 /-- A generic deterministic cost budget yields the final strict upper gap. -/
 theorem process_upper_gap (c : CorrectionRule ι) (u : ℝ) (hu : 0 < u)
     (x : ℕ → ι → ℝ) (m : ℕ) :

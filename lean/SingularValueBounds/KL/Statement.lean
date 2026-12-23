@@ -1,15 +1,12 @@
-import SingularValueBounds.Canonical.Constants
 import SingularValueBounds.Main.Statement
 import SingularValueBounds.KL.Weighted.Gaussian
 import SingularValueBounds.KL.Certificates.Enclosures
 import SingularValueBounds.KL.Barrier.Roots
 
-/-!
-# Internal tail statements and one-row estimates
+/-! # Internal matrix quantities and barrier bounds
 
-The canonical proofs supply the row estimates and all finite numerical facts.
-Matrix quantities are given explicitly in Euclidean/spectral form, avoiding
-the default norm on the function representation of a matrix.
+The Frobenius and spectral norms here are the Euclidean matrix norms.
+The public coefficients are independent of the choice of barrier.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -17,60 +14,6 @@ open scoped Matrix BigOperators
 
 namespace SingularValueBounds.KL
 noncomputable section
-
-structure TailConstants where
-  alpha : ℝ
-  beta : ℝ
-  gamma : ℝ
-  delta : ℝ
-  alpha_pos : 0 < alpha
-  beta_pos : 0 < beta
-  gamma_pos : 0 < gamma
-  delta_pos : 0 < delta
-
-def generalConstants : TailConstants :=
-  ⟨SubGaussian.Constants.generalAlpha, SubGaussian.Constants.generalBeta,
-    SubGaussian.Constants.generalGamma, SubGaussian.Constants.generalDelta,
-    by norm_num, by norm_num, by norm_num, by norm_num⟩
-
-def oneConstants : TailConstants :=
-  ⟨SubGaussian.Constants.unitAlpha, SubGaussian.Constants.unitBeta,
-    SubGaussian.Constants.unitGamma, SubGaussian.Constants.unitDelta,
-    by norm_num, by norm_num, by norm_num, by norm_num⟩
-
-def LowerThreshold (c : TailConstants) (m n : ℕ) (K t : ℝ) : ℝ :=
-  Real.sqrt m - K * Real.sqrt n - c.alpha * K * logParameter K -
-    c.beta * K * Real.sqrt (logParameter K) * t
-
-def UpperThreshold (c : TailConstants) (m n : ℕ) (K t : ℝ) : ℝ :=
-  Real.sqrt m + K * Real.sqrt n + c.gamma * K * logParameter K +
-    c.delta * K * Real.sqrt (logParameter K) * t
-
-def TailBounds {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    {m n : ℕ} [NeZero n] (X : Fin m → Ω → Fin n → ℝ)
-    (c : TailConstants) (K t : ℝ) : Prop :=
-  μ.real {ω | smallestSingularValue (rowMatrix X ω) ≤ LowerThreshold c m n K t} ≤
-    Real.exp (-t ^ 2 / 2) ∧
-  μ.real {ω | UpperThreshold c m n K t ≤ largestSingularValue (rowMatrix X ω)} ≤
-    Real.exp (-t ^ 2 / 2)
-
-/-- Full current target, with exactly the original row assumptions. -/
-def TheoremKL {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (c : TailConstants) : Prop :=
-  ∀ (m n : ℕ) [NeZero n], n ≤ m →
-    ∀ (X : Fin m → Ω → Fin n → ℝ) (K : ℝ), 1 ≤ K →
-      iIndepFun X μ → (∀ i, CentredIsotropic μ (X i)) →
-      (∀ i, SubGaussianMGF μ (X i) K) →
-      ∀ t : ℝ, 0 ≤ t → TailBounds μ X c K t
-
-/-- The improved quartet is asserted only for rows with `K = 1`. -/
-def TheoremKLOne {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] : Prop :=
-  ∀ (m n : ℕ) [NeZero n], n ≤ m →
-    ∀ (X : Fin m → Ω → Fin n → ℝ),
-      iIndepFun X μ → (∀ i, CentredIsotropic μ (X i)) →
-      (∀ i, SubGaussianMGF μ (X i) 1) →
-      ∀ t : ℝ, 0 ≤ t → TailBounds μ X oneConstants 1 t
 
 section MatrixQuantities
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -137,40 +80,9 @@ theorem spectralRatio_pos_le_one [Nonempty ι] {R : Matrix ι ι ℝ} (hR : R.Po
       (eigenvalue_le_spectralMaximum hR.isHermitian _)
   exact ⟨div_pos hm hf, (div_le_one hf).2 (spectralMaximum_le_frobenius hR.posSemidef)⟩
 
-/-- The common cap appearing in the transfer lemma. -/
+/-- A constant upper bound on a trace-dependent cost. -/
 def regularityCost (K w : ℝ) (R : Matrix ι ι ℝ) : ℝ :=
   K ^ 2 * Matrix.trace R + w * frobenius R
-
-/-- Interface to be discharged by the lower one-row packages, with actual
-exact shifts and both integrability and the MGF inequality explicit. -/
-def LowerRowEstimate [Nonempty ι] {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) (X : Ω → ι → ℝ) (K w ν : ℝ) : Prop :=
-  ∀ (R : Matrix ι ι ℝ) (hR : R.PosDef) (b : ℝ),
-    regularityCost K w R ≤ b → 0 < b → ∀ ℓ : ℝ, 0 < ℓ →
-      Integrable (fun ω => Real.exp (-ℓ * (1+b) * lowerShift R hR (X ω))) μ ∧
-      (∫ ω, Real.exp (-ℓ * (1+b) * lowerShift R hR (X ω)) ∂μ) ≤
-        Real.exp (-ℓ / (1+ν*ℓ))
-
-def UpperRowEstimate [Nonempty ι] {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) (X : Ω → ι → ℝ) (K w ν : ℝ) : Prop :=
-  ∀ (R : Matrix ι ι ℝ) (hR : R.PosDef) (b : ℝ),
-    regularityCost K w R ≤ b → b < 1 → ∀ ℓ : ℝ, 0 < ℓ → ℓ < 1/ν →
-      Integrable (fun ω => Real.exp (ℓ * (1-b) * upperShift R hR (X ω))) μ ∧
-      (∫ ω, Real.exp (ℓ * (1-b) * upperShift R hR (X ω)) ∂μ) ≤
-        Real.exp (ℓ / (1-ν*ℓ))
-
-/-- The process package must supply its total outward correction budget.
-This is an intermediate interface, never a premise of `TheoremKL`. -/
-def CorrectionBudget (n : ℕ) (w b outward : ℝ) : Prop :=
-  0 ≤ outward ∧ outward ≤ w * Real.sqrt n / b
-
-theorem correction_total_cost {n : ℕ} {K w b outward : ℝ}
-    (h : CorrectionBudget n w b outward) :
-    (K^2*n+w*Real.sqrt n)/b + outward ≤ (K^2*n+2*w*Real.sqrt n)/b := by
-  have he : (K^2*n+w*Real.sqrt n)/b + w*Real.sqrt n/b =
-      (K^2*n+2*w*Real.sqrt n)/b := by rw [← add_div]; congr 1; ring
-  rw [← he]
-  exact add_le_add_right h.2 _
 
 end MatrixQuantities
 end

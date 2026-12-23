@@ -33,14 +33,15 @@ class TheoremTexTests(unittest.TestCase):
         self.canonical.write_bytes(source)
         self.readme.write_text(self.readme.read_text().replace(
             "## Theorem\n", "## Theorem\n\nAdditional hypothesis.\n", 1))
-        self.constants.write_text(self.constants.read_text().replace("3.84", "3.83"))
+        self.constants.write_text(self.constants.read_text().replace("2.45", "2.44"))
         generator.generate(self.root)
         generator.canonical.verify(self.root)
         self.assertEqual(self.canonical.read_bytes(), source)
         self.assertIn(source + b"\n```\n", self.readme.read_bytes())
         self.assertIn(source + b"\n\\end{LeanSource}", self.tex.read_bytes())
-        self.assertIn(b"| 3.83 | 1.58 |", self.readme.read_bytes())
-        self.assertIn(b"3.83", self.tex.read_bytes())
+        self.assertIn(b"| 2.44 | 1.58 |", self.readme.read_bytes())
+        self.assertIn(b"2.44", self.tex.read_bytes())
+        self.assertIn(b"| 0.42 | 1.12 | 0.00 | 1.00 |", self.readme.read_bytes())
         self.assertIn(b"Additional hypothesis.", self.tex.read_bytes())
 
     def test_canonical_source_rejects_shadows_and_stale_readme(self):

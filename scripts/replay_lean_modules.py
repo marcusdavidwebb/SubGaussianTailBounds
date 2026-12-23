@@ -109,6 +109,20 @@ class AuditReports:
         return "\n".join(lines) + "\n"
 
 
+def maintained_modules(source_dir: Path) -> set[str]:
+    return {".".join(path.relative_to(source_dir).with_suffix("").parts)
+            for path in (source_dir / "SingularValueBounds").rglob("*.lean")}
+
+
+def require_replay_coverage(plan: dict[str, Module], source_dir: Path) -> None:
+    required = maintained_modules(source_dir) | {
+        "MainTheoremStatement", "SingularValueBounds", "CanonicalAcceptanceExpected"
+    }
+    missing = required - plan.keys()
+    if missing:
+        raise ValueError(f"Missing from independent replay plan: {sorted(missing)}")
+
+
 def validate_report(report: str, source_dir: Path) -> tuple[int, int]:
     """Require the complete canonical audit and every maintained source module.
 
@@ -136,8 +150,7 @@ def validate_report(report: str, source_dir: Path) -> tuple[int, int]:
     final_targets = {"SubGaussian.Current.general", "SubGaussian.Current.unit"}
     if not final_targets <= set(targets):
         raise ValueError("A final current-theorem declaration is absent from the audit.")
-    sources = {".".join(path.relative_to(source_dir).with_suffix("").parts)
-               for path in (source_dir / "SingularValueBounds").rglob("*.lean")}
+    sources = maintained_modules(source_dir)
     imports = set(re.findall(r"^import (SingularValueBounds\.\S+)$",
                              (source_dir / "SingularValueBounds.lean").read_text(), re.MULTILINE))
     if sources != imports:
@@ -315,6 +328,7 @@ def main() -> None:
         plan = parse_plan(json.loads(processes.run(
             [str(args.worker), "--", "plan", str(inventory_path)])))
         unchanged_inventory()
+        require_replay_coverage(plan, args.source_dir)
         reports = AuditReports(plan)
         report_lock = threading.Lock()
 

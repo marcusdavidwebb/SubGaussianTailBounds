@@ -136,6 +136,26 @@ end CanonicalAcceptanceExpected
                     self.assertEqual(result.returncode, 0, result.stdout)
                     self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 2 targets", result.stdout)
 
+    def test_indirect_trust_and_split_artifacts(self):
+        worker = (SOURCE / "lean/Verification/ModuleReplay.lean").read_text()
+        start = worker.index("private def baseImports")
+        end = worker.index("private def roots", start)
+        path = self.root / "ModuleReplay.lean"
+        path.write_text(worker[:start] + "private def baseImports : Array Import :=\n"
+                        "  #[{ module := `FixtureDependency }]\n\n" + worker[end:])
+        self.compile("FixtureDependency", "import Init\n")
+        result = self.run_lean("--run", str(path), "--", "inventory")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.compile("SplitProof", "module\npublic import Init\npublic theorem exampleProof : True := trivial\n")
+        result = self.run_lean("--run", str(path), "--", "check", "SplitProof")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Split project module artifacts are not supported", result.stdout)
+        # MainTheoremStatement comes from the real project build on LEAN_PATH.
+        self.compile("FixtureDependency", "import MainTheoremStatement\n")
+        result = self.run_lean("--run", str(path), "--", "inventory")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Project module in trusted closure: MainTheoremStatement", result.stdout)
+
     def test_independent_replay_checks_actual_compiled_proofs(self):
         # Only the trusted seed is reduced; the replay implementation is unchanged.
         worker = (SOURCE / "lean/Verification/ModuleReplay.lean").read_text()

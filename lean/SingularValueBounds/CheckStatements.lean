@@ -15,10 +15,10 @@ universe u
 
 namespace SubGaussian.StatementChecks
 
-theorem general : GeneralSingularValueTailBound.{u} 3.84 1.58 2.35 1.50 :=
+theorem general : GeneralSingularValueTailBound.{u} 2.45 1.58 1.94 1.12 :=
   Current.general.{u}
 
-theorem unit : UnitSingularValueTailBound.{u} 1.32 1.12 2.32 1.42 :=
+theorem unit : UnitSingularValueTailBound.{u} 0.42 1.12 0.00 1.00 :=
   Current.unit.{u}
 
 end SubGaussian.StatementChecks

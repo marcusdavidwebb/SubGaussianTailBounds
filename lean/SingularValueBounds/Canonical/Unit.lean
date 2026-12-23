@@ -1,29 +1,24 @@
-import SingularValueBounds.Canonical.Constants
-import SingularValueBounds.Canonical.Adapter
-import SingularValueBounds.KL.Lower.MixedApplication
-import SingularValueBounds.KL.Upper.RowEstimates
-import SingularValueBounds.KL.Certificates.ConcreteEndpointMean
-import SingularValueBounds.KL.Certificates.ConcreteEndpointTable
-import SingularValueBounds.KL.Certificates.ConcreteEndpointFar
-import SingularValueBounds.KL.Certificates.ConcreteMajorants
-import SingularValueBounds.KL.Certificates.ConcreteNormDeterminants
-import SingularValueBounds.KL.Certificates.ConcreteEndpointLogratio
+import SingularValueBounds.Canonical.StatementEquivalence
+import SingularValueBounds.UnitLower.Result
+import SingularValueBounds.UnitUpper.UpperTails
 
-/-! The unit baseline with all finite instances supplied by kernel-checked proofs. -/
-open MeasureTheory ProbabilityTheory
+/-! # Unit singular-value tails with zero upper intercept -/
 namespace SingularValueBounds.Canonical
 universe u
 
-theorem unit_baseline :
-    SubGaussian.UnitSingularValueTailBound.{u} SubGaussian.Constants.unitAlpha
-      SubGaussian.Constants.unitBeta SubGaussian.Constants.unitGamma
-      SubGaussian.Constants.unitDelta := by
-  apply unit_of_tailBounds
-  intro Ω _ μ _ m n _ hnm X hindep hiso hsg t ht
-  exact ⟨KL.lower_tail_one_of_certificates KL.Certificates.endpointTableConditions
-      KL.Certificates.endpointFarConditions hnm X hindep hiso hsg ht,
-    KL.upper_tail_one_of_certificates KL.Certificates.endpointMeanCertificateConditions
-      KL.Certificates.majorantCertificateConditions KL.normDeterminantCertificateConditions
-      KL.endpointLogratioCertificateConditions hnm X hindep hiso hsg ht⟩
+/-- The measurable version of the original statement accepts a zero
+intercept. Both one-sided events include their thresholds. -/
+theorem unit_improved :
+    SubGaussian.UnitSingularValueTailBound.{u} 0.42 1.12 0.00 1.00 := by
+  apply SubGaussian.tailBoundAt_of_measurable
+  intro Ω _ μ _ m n A hn hnm hm hi hiso hsg t ht
+  have hA : Measurable A := measurable_pi_lambda _ hm
+  have hs : ∀ i, NLAlib.IsSubgaussianVector (fun ω => A ω i) 1 μ := by
+    simpa using! hsg
+  constructor
+  · simpa using!
+      SubGaussian.UnitLower.lower μ m n A hn hnm hA hi hiso hs t ht
+  · norm_num
+    simpa using SubGaussian.sharp_unit_upper μ m n A hn hnm hi hiso hsg t ht
 
 end SingularValueBounds.Canonical
