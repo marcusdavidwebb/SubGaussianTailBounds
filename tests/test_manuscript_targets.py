@@ -1,4 +1,4 @@
-"""Exercise the four-target Lean gate against independent synthetic declarations."""
+"""Exercise the eight-target Lean gate against independent synthetic declarations."""
 
 from pathlib import Path
 import tempfile
@@ -14,23 +14,25 @@ from scripts import replay_lean_modules as replay
 
 
 class AdministrativeTargetTests(unittest.TestCase):
-    def test_report_requires_all_four_theorems(self):
+    def test_report_requires_all_eight_theorems(self):
         targets = ("SubGaussian.Current.general", "SubGaussian.Current.unit",
+                   "SubGaussian.Optimality.unitLower", "SubGaussian.Optimality.unitUpper",
+                   "SubGaussian.Optimality.generalLower", "SubGaussian.Optimality.generalUpper",
                    "SubGaussian.Manuscript.symbolic", "SubGaussian.Manuscript.main")
         report = "".join(f"AUDIT_TARGET {name}\n" for name in targets) + (
             "AUDIT_AXIOMS [propext, Classical.choice, Quot.sound]\n"
-            "AUDIT_COMPLETE 4 targets; 10 visited constants\n"
-            "CANONICAL_ACCEPTANCE_COMPLETE 4 targets\n")
+            "AUDIT_COMPLETE 8 targets; 10 visited constants\n"
+            "CANONICAL_ACCEPTANCE_COMPLETE 8 targets\n")
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory)
             (source / "SingularValueBounds.lean").write_text("")
-            self.assertEqual(replay.validate_report(report, source), (4, 10))
+            self.assertEqual(replay.validate_report(report, source), (8, 10))
             for name in targets:
                 with self.subTest(target=name):
                     with self.assertRaisesRegex(ValueError, "Missing final theorem declarations"):
                         replay.validate_report(report.replace(name, "Unrelated.theorem"), source)
             with self.assertRaisesRegex(ValueError, "exact canonical acceptance"):
-                replay.validate_report(report.replace("COMPLETE 4 targets\n", "COMPLETE 2 targets\n"),
+                replay.validate_report(report.replace("COMPLETE 8 targets\n", "COMPLETE 2 targets\n"),
                                        source)
 
 
@@ -70,14 +72,19 @@ MAIN = """theorem main : ∃ a b c d : ℝ, 0 ≤ a ∧ 0 ≤ b ∧ 0 ≤ c ∧ 
 
 class ManuscriptTargetTests(LeanFixture):
     def test_exact_manuscript_targets(self):
-        self.compile("AcceptanceFixtures", PREDICATES)
+        self.compile_predicates(PREDICATES)
         imports, specification = gate.expected_source().split("namespace CanonicalAcceptanceExpected", 1)
         self.assertEqual(imports.splitlines(), [
             "import MainTheoremStatement", "import SingularValueBounds.Canonical.Constants"])
+        # Only positive targets use the satisfiable predicates. Reuse the
+        # obstruction controls unchanged while varying the manuscript statements.
+        rebound = "".join(line if line.startswith(self.obstruction_prefixes)
+                          else line.replace("SubGaussian.", "AcceptanceFixtures.")
+                          for line in specification.splitlines(keepends=True))
         self.compile("CanonicalAcceptanceExpected",
-                     "import AcceptanceFixtures\nnamespace CanonicalAcceptanceExpected"
-                     + specification.replace("SubGaussian.", "AcceptanceFixtures."))
+                     "import AcceptanceFixtures\nnamespace CanonicalAcceptanceExpected" + rebound)
         self.compile("SingularValueBounds.Canonical.Results", CURRENT)
+        self.compile_obstructions()
         auditor = self.root / "CanonicalAcceptanceAudit.lean"
         auditor.write_text(gate.external_audit_source(include_library=False))
         wrong_type = "Wrong exact canonical type: SubGaussian.Manuscript."
@@ -102,7 +109,7 @@ class ManuscriptTargetTests(LeanFixture):
                 result = self.run_lean("--run", str(auditor), "--", "--focused")
                 if expected_error is None:
                     self.assertEqual(result.returncode, 0, result.stdout)
-                    self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 4 targets", result.stdout)
+                    self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 8 targets", result.stdout)
                 else:
                     self.assertNotEqual(result.returncode, 0, result.stdout)
                     self.assertIn(expected_error, result.stdout)

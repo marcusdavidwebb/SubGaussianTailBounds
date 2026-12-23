@@ -20,7 +20,7 @@ lake build SingularValueBounds.Manuscript.Results
 This checks the [argument in Sections 2 and 3](../MANUSCRIPT.md#section-2).
 If you see `Build completed successfully`, Lake has checked the target,
 possibly reusing compiled imports. To include the proofs of the numerical
-constants and check all four statements, run `lake build` as well.
+constants and the slope obstructions, run `lake build` as well.
 
 Elan selects Lean **4.33.1** from [lean-toolchain](../lean-toolchain), installing
 it if necessary. Lake obtains the revisions in [lake-manifest.json](../lake-manifest.json)
@@ -36,7 +36,8 @@ two numerical claims at their exact coefficients and both formulations of
 [the manuscript theorem](../MANUSCRIPT.md). It applies
 `SubGaussian.Current.general.{u}`, `SubGaussian.Current.unit.{u}`,
 `SubGaussian.Manuscript.symbolic.{u}` and `SubGaussian.Manuscript.main.{u}`.
-Their proposition definitions are in the actual
+It also checks the four obstructions `unitLower`, `unitUpper`, `generalLower`
+and `generalUpper` in `SubGaussian.Optimality`. All eight types use the
 [root statement](../MainTheoremStatement.lean). This module is the default Lake
 target; `lake build SingularValueBounds.CheckStatements` selects it explicitly.
 A Lake build can reuse existing
@@ -55,8 +56,8 @@ explains how to recognise the manuscript checks.
 
 These scripts require Bash, Git, Python 3.11 or newer and `shasum`, plus the
 existing external setup described below. Both build the needed modules and check the
-same four exact propositions for arbitrary sample-space universes. The focused
-command audits the four results and their transitive axioms, trusting compiled
+same eight exact propositions for arbitrary sample-space universes. The focused
+command audits the eight results and their transitive axioms, trusting compiled
 imports. The full command also builds and independently replays every maintained
 proof module through Lean's kernel, checks source coverage and binds the report
 to unchanged source/artifact inputs. There is no separate accepted checkout or
@@ -135,6 +136,13 @@ provides the correction rule. `LowerGeometry/`, `LowerEntropy/`,
 `LowerSupport/` and `LowerTable/` supply the moment, determinant and integration
 estimates. `KL/` retains shared scalar and matrix lemmas.
 
+[Optimality/Statement.lean](SingularValueBounds/Optimality/Statement.lean)
+imports only the root statement. The one-column counterexamples are
+independent of the admissibility proofs. [Optimality/Results.lean](SingularValueBounds/Optimality/Results.lean)
+imports the admissibility proofs to show attainment of the four grid minima.
+See [Optimality of the slopes](../OPTIMALITY.md) for the examples and the
+scope of the formal results.
+
 [SingularValueBounds.lean](SingularValueBounds.lean) imports all maintained
 mathematical modules. `Verification/` and `scripts/` implement source enumeration,
 bounded build scheduling and the independent kernel/type/axiom audits. Python
@@ -188,7 +196,9 @@ documents. Check generator reproducibility and the Git revision separately.
 ## Verification policy
 
 Both checks elaborate the expected propositions against the root and the
-numerical constants before loading either implementation. The auditor imports
+numerical constants before loading any implementation. The four negative types
+expand the root predicates directly, independently of the companion aliases.
+The auditor imports
 with extensions disabled and private declarations available. It checks that
 each target is a theorem with one universe parameter and the required kernel
 type. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`.
@@ -209,7 +219,7 @@ the combined audit. Each uses a separate process with extensions disabled.
 
 The verifier compares hashes of the manuscript artifacts before and after
 the isolated checks and again after the combined audit. The full check retains independent replay of all project
-modules, including the real statement, both proof families, the umbrella,
+modules, including the real statement, all three proof families, the umbrella,
 the statement checks and the generated expected propositions.
 
 The replay worker loads Mathlib and pinned NLA-lib

@@ -40,7 +40,9 @@ def main (args : List String) : IO Unit := do
   let env ← importModules #[@@CANDIDATE_IMPORTS@@] {}
     (loadExts := false) (level := .private)
   let targets := [`SubGaussian.Current.general, `SubGaussian.Current.unit,
-    `SubGaussian.Manuscript.symbolic, `SubGaussian.Manuscript.main]
+    `SubGaussian.Manuscript.symbolic, `SubGaussian.Manuscript.main,
+    `SubGaussian.Optimality.unitLower, `SubGaussian.Optimality.unitUpper,
+    `SubGaussian.Optimality.generalLower, `SubGaussian.Optimality.generalUpper]
   for name in targets do
     let some info := env.checked.get.find? name |
       throw <| IO.userError s!"Missing canonical target: {name}"

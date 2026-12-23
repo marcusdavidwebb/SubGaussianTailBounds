@@ -25,7 +25,9 @@ lake build SingularValueBounds.Manuscript.Results
 The [explicit constants](#admissible-constants) in (1.3)–(1.4) come from
 [separate numerical proofs](#numerical-proofs-of-13-and-14). Both approaches use the same
 [theorem statement](MainTheoremStatement.lean). The resolvent proof above
-uses no lemmas from the numerical proofs.
+uses no lemmas from the numerical proofs. See [optimality of the slopes](OPTIMALITY.md)
+for the proof that the displayed slopes are the smallest admissible multiples
+of $0.01$.
 
 ## Theorem
 
@@ -61,6 +63,16 @@ For either quartet $(\alpha,\beta,\gamma,\delta)$ in the table below and every $
 | General: $K \ge 1$ | 2.45 | 1.58 | 1.94 | 1.12 |
 | Unit: $K = 1$ | 0.42 | 1.12 | 0.00 | 1.00 |
 
+## Optimality of the slopes
+
+In each regime, the displayed values of $\beta$ and $\delta$ are the smallest
+admissible multiples of $0.01$. Reducing either by $0.01$ fails even for a
+single column, however large the fixed additive correction is. Lean verifies
+both the bounds and these four obstructions.
+
+[Exact slopes and proofs](OPTIMALITY.md) explains the real-valued optima
+and what is known about the intercepts.
+
 ## Formalization and checking
 
 Follow the [Lean setup guide](lean/README.md) for the revision you are reading.
@@ -70,7 +82,8 @@ Run the command for your chosen check from the repository root.
 |---|---|
 | The argument of Theorem 1.1 in Sections 2 and 3 | `lake build SingularValueBounds.Manuscript.Results` |
 | The numerical bounds in (1.3) and (1.4) | `lake build SingularValueBounds.Canonical.Results` |
-| Both proofs against all four [literal statements](lean/SingularValueBounds/CheckStatements.lean) | `lake build` |
+| Optimality of the slopes on the grid of hundredths | `lake build SingularValueBounds.Optimality.Results` |
+| All eight [literal statements](lean/SingularValueBounds/CheckStatements.lean) | `lake build` |
 | Exact types, universes, axioms, independence and [proof dependencies](MANUSCRIPT.md#reading-the-verification-report) | `./lean/check-statements.sh` |
 | All of the above audits plus independent kernel replay and source coverage | `./lean/verify.sh` |
 
@@ -95,7 +108,8 @@ $(C_0,\sqrt{2C_0},C_0,\sqrt{C_0/2})$ for a universal $C_0>0$.
 proves `SubGaussian.Current.general` and `SubGaussian.Current.unit`.
 [Constants.lean](lean/SingularValueBounds/Canonical/Constants.lean) supplies
 the exact rationals displayed in the table and the generated TeX and PDF.
-These proofs establish admissible values. They make no optimality claim.
+[Optimality/Results.lean](lean/SingularValueBounds/Optimality/Results.lean)
+combines admissibility with four independent obstructions to prove the grid minima.
 [Contributions](CONTRIBUTING.md) may improve the proofs, checking cost or constants.
 
 * **Unit upper.** [The upper proof](lean/SingularValueBounds/UnitUpper/UpperTails.lean)

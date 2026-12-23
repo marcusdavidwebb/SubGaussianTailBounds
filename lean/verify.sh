@@ -51,7 +51,9 @@ cd "$work_dir"
 build_args=(--source-root "$source_root" --work-dir "$work_dir" --elan "$elan_bin")
 if $focused; then
   build_args+=(--target SingularValueBounds.Canonical.Results
-               --target SingularValueBounds.Manuscript.Results)
+               --target SingularValueBounds.Manuscript.Results
+               --target SingularValueBounds.Optimality.Results
+               --target SingularValueBounds.CheckStatements)
 fi
 python3 "$source_root/scripts/build_lean_modules.py" "${build_args[@]}"
 printf 'BUILD_PHASE_SECONDS %s\n' "$SECONDS"
@@ -104,7 +106,7 @@ cp "$snapshot_file" "$check_dir/inputs.json"
 read -r inputs_hash _ < <(shasum -a 256 "$check_dir/inputs.json")
 printf 'CHECKED_INPUTS_SHA256 %s\n' "$inputs_hash"
 if $focused; then
-  printf '%s\n' 'PASS: four stated Lean propositions, exact universes, allowed axioms and manuscript checks.'
+  printf '%s\n' 'PASS: eight stated Lean propositions, exact universes, allowed axioms and manuscript checks.'
 else
-  printf '%s\n' 'PASS: four Lean results, manuscript checks, full independent kernel replay, source coverage and allowed axioms.'
+  printf '%s\n' 'PASS: eight Lean results, manuscript checks, full independent kernel replay, source coverage and allowed axioms.'
 fi

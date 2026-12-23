@@ -31,6 +31,10 @@ jobs:
           python-version: '3.14.0'
       - name: Check source presentation and attribution
         run: python3 scripts/check_contributions.py
+      - name: Generate focused and full audit sources
+        run: |
+          python3 scripts/generate_lean_acceptance.py --root . --output-dir "$RUNNER_TEMP/full"
+          python3 scripts/generate_lean_acceptance.py --root . --output-dir "$RUNNER_TEMP/focused" --focused
       - name: Check generated theorem
         run: python3 scripts/generate_theorem_tex.py --check
       - name: Check generated proof sources

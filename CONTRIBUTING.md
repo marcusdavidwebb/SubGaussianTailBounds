@@ -8,6 +8,11 @@ conventions, non-strict events, endpoints and probability bounds. Numerical
 obligations must be Lean proofs, with only `propext`, `Classical.choice` and
 `Quot.sound` as foundational axioms.
 
+Preserve the four independent [slope obstructions](OPTIMALITY.md) and
+their grid minima. Test each slope with the other coefficients unrestricted.
+For a uniform obstruction, one fixed admissible proxy suffices. Keep the
+expected negative types in the verifier independent of companion aliases.
+
 Proof methods, auxiliary constants, numerical witnesses, internal APIs and module
 boundaries may change. Prefer simpler arguments and sufficient precision.
 Published upper-bound coefficients use exact rationals with two decimal places;
@@ -18,7 +23,8 @@ Git records previous results. There is no accepted-constants snapshot or automat
 componentwise comparison protocol.
 
 `lake build SingularValueBounds.CheckStatements` compiles the two displayed
-numerical claims and both formulations of the [resolvent proof](MANUSCRIPT.md).
+numerical claims, the four slope obstructions and both formulations of
+the [resolvent proof](MANUSCRIPT.md).
 The manuscript family imports only its own modules, the root statement and
 the trusted library dependencies. Keep its proof guide and proof paths in
 sync with mathematical changes. Run `./lean/check-statements.sh` while

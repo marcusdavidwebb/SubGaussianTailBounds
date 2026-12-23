@@ -22,7 +22,16 @@ CONSTANTS_PATH = Path("lean/SingularValueBounds/Canonical/Constants.lean")
 RESULTS_PATH = Path("lean/SingularValueBounds/Canonical/Results.lean")
 MANUSCRIPT_RESULTS_PATH = Path("lean/SingularValueBounds/Manuscript/Results.lean")
 FIELDS = ("Alpha", "Beta", "Gamma", "Delta")
-NUMERICAL_TARGETS = ("general", "unit")
+REGIMES = ("general", "unit")
+OPTIMALITY = Path("lean/SingularValueBounds/Optimality")
+# Write the negative types against the root predicates, independently of
+# the companion statement and implementation (including any aliases).
+OBSTRUCTIONS = (
+    ("unitLower", "Unit", "β", "1.11"),
+    ("unitUpper", "Unit", "δ", "0.99"),
+    ("generalLower", "General", "β", "1.57"),
+    ("generalUpper", "General", "δ", "1.11"),
+)
 
 
 class CanonicalSourceError(ValueError):
@@ -84,7 +93,7 @@ def expected_source() -> str:
     """Elaborate exact types before importing implementation syntax/extensions."""
     lines = ["import MainTheoremStatement", "import SingularValueBounds.Canonical.Constants",
              "namespace CanonicalAcceptanceExpected", "universe u", "noncomputable section"]
-    for regime in NUMERICAL_TARGETS:
+    for regime in REGIMES:
         prop = ("General" if regime == "general" else "Unit") + "SingularValueTailBound"
         constants = " ".join(f"SubGaussian.Constants.{regime}{field}" for field in FIELDS)
         lines.append(f"def {regime} : Prop := SubGaussian.{prop}.{{u}} {constants}")
@@ -95,6 +104,9 @@ def expected_source() -> str:
         "def main : Prop := ∃ α β γ δ : ℝ, 0 ≤ α ∧ 0 ≤ β ∧ 0 ≤ γ ∧ 0 ≤ δ ∧",
         "  SubGaussian.GeneralSingularValueTailBound.{u} α β γ δ",
     ])
+    for name, regime, slope, cutoff in OBSTRUCTIONS:
+        lines.append(f"def {name} : Prop := ∀ α β γ δ : ℝ, {slope} ≤ {cutoff} → "
+                     f"¬ SubGaussian.{regime}SingularValueTailBound.{{u}} α β γ δ")
     return "\n".join(lines + ["end", "end CanonicalAcceptanceExpected", ""])
 
 
@@ -110,18 +122,20 @@ def render_lean_template(name: str, replacements: dict[str, str]) -> str:
 
 
 def external_audit_source(*, include_library: bool = True) -> str:
-    modules = (["SingularValueBounds"] if include_library else
-               ["SingularValueBounds.Canonical.Results", "SingularValueBounds.Manuscript.Results"])
+    modules = ["SingularValueBounds"] if include_library else [
+        "SingularValueBounds.Canonical.Results", "SingularValueBounds.Manuscript.Results",
+        "SingularValueBounds.Optimality.Results"]
     modules.append("CanonicalAcceptanceExpected")
     return render_lean_template("CanonicalAudit.lean.in", {
-        "CANDIDATE_IMPORTS": ", ".join("{ module := `" + module + " }" for module in modules),
+        "CANDIDATE_IMPORTS": ", ".join("{ module := `" + name + " }" for name in modules),
     })
 
 
 def verify_sources(root: Path) -> None:
     root = root.resolve()
     verify(root)
-    for relative in (RESULTS_PATH, MANUSCRIPT_RESULTS_PATH, CONSTANTS_PATH):
+    for relative in (RESULTS_PATH, MANUSCRIPT_RESULTS_PATH, CONSTANTS_PATH,
+                     OPTIMALITY / "Statement.lean", OPTIMALITY / "Results.lean"):
         path = root / relative
         if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(root):
             raise ValueError(f"Missing regular canonical proof/specification source: {relative}")

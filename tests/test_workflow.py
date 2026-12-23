@@ -82,11 +82,21 @@ AUDIT_TARGET SubGaussian.Current.general
 AUDIT_TARGET SubGaussian.Current.unit
 AUDIT_TARGET SubGaussian.Manuscript.symbolic
 AUDIT_TARGET SubGaussian.Manuscript.main
+AUDIT_TARGET SubGaussian.Optimality.unitLower
+AUDIT_TARGET SubGaussian.Optimality.unitUpper
+AUDIT_TARGET SubGaussian.Optimality.generalLower
+AUDIT_TARGET SubGaussian.Optimality.generalUpper
 AUDIT_AXIOMS [propext, Classical.choice, Quot.sound]
-AUDIT_COMPLETE 4 targets; 10 visited constants
-CANONICAL_ACCEPTANCE_COMPLETE 4 targets
+AUDIT_COMPLETE 8 targets; 10 visited constants
+CANONICAL_ACCEPTANCE_COMPLETE 8 targets
 """
         replay.validate_report(report, self.lean)
+        with self.assertRaisesRegex(ValueError, "Missing final theorem declarations.*generalUpper"):
+            replay.validate_report(report.replace("generalUpper", "other"), self.lean)
+        with self.assertRaisesRegex(ValueError, "acceptance check did not complete"):
+            stale = report.replace("CANONICAL_ACCEPTANCE_COMPLETE 8 targets",
+                                   "CANONICAL_ACCEPTANCE_COMPLETE 2 targets")
+            replay.validate_report(stale, self.lean)
         (self.lean / "SingularValueBounds/Omitted.lean").write_text("-- omitted proof\n")
         with self.assertRaisesRegex(ValueError, "Project import coverage"):
             replay.validate_report(report, self.lean)
@@ -99,6 +109,11 @@ CANONICAL_ACCEPTANCE_COMPLETE 4 targets
                  "SingularValueBounds.Proof", "SingularValueBounds.Generated.Table"}
         (self.lean / "SingularValueBounds/Generated").mkdir()
         (self.lean / "SingularValueBounds/Generated/Table.lean").write_text("-- generated\n")
+        for family in ("Optimality", "Manuscript"):
+            directory = self.lean / "SingularValueBounds" / family
+            directory.mkdir()
+            (directory / "Results.lean").write_text("-- results\n")
+            names.add(f"SingularValueBounds.{family}.Results")
         plan = {name: replay.Module(name, self.root / (name + ".olean"), frozenset())
                 for name in names}
         replay.require_replay_coverage(plan, self.lean)

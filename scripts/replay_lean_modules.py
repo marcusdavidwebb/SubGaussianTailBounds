@@ -131,10 +131,14 @@ def validate_report(report: str, source_dir: Path) -> tuple[int, int]:
     """
     if re.search(r"error:|sorryAx", report):
         raise ValueError("The Lean audit reports an error or sorryAx.")
-    final_targets = {"SubGaussian.Current.general", "SubGaussian.Current.unit",
-                     "SubGaussian.Manuscript.symbolic", "SubGaussian.Manuscript.main"}
-    completions = re.findall(r"^CANONICAL_ACCEPTANCE_COMPLETE (\d+) targets$", report, re.MULTILINE)
-    if completions != [str(len(final_targets))]:
+    final_targets = {
+        "SubGaussian.Current.general", "SubGaussian.Current.unit",
+        "SubGaussian.Manuscript.symbolic", "SubGaussian.Manuscript.main",
+        "SubGaussian.Optimality.unitLower", "SubGaussian.Optimality.unitUpper",
+        "SubGaussian.Optimality.generalLower", "SubGaussian.Optimality.generalUpper",
+    }
+    completions = re.findall(r"^CANONICAL_ACCEPTANCE_COMPLETE (.*)$", report, re.MULTILINE)
+    if completions != [f"{len(final_targets)} targets"]:
         raise ValueError("The exact canonical acceptance check did not complete.")
     targets = re.findall(r"^AUDIT_TARGET (\S+)$", report, re.MULTILINE)
     complete = re.findall(r"^AUDIT_COMPLETE (\d+) targets; (\d+) visited constants$",

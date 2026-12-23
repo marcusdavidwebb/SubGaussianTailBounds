@@ -278,8 +278,8 @@ python3 -B scripts/build_lean_modules.py --work-dir "$(./lean/setup.sh)" \
   --target SingularValueBounds.Manuscript.Results
 ```
 
-The [additional checks](lean/README.md#additional-verification) cover both
-proof families. Run `./lean/check-statements.sh` for the exact statements,
+The [additional checks](lean/README.md#additional-verification) cover all
+eight statements, including the [slope obstructions](OPTIMALITY.md). Run `./lean/check-statements.sh` for the exact statements,
 axioms, imports and proof paths, or `./lean/verify.sh` for independent kernel
 replay as well.
 
