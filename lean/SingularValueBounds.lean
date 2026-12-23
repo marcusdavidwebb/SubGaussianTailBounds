@@ -276,6 +276,14 @@ import SingularValueBounds.LowerTable.Band39
 import SingularValueBounds.Main.SpectralBounds
 import SingularValueBounds.Main.Statement
 import SingularValueBounds.Main.VariationalOptimization
+import SingularValueBounds.Optimality.Column
+import SingularValueBounds.Optimality.Lower
+import SingularValueBounds.Optimality.Moment
+import SingularValueBounds.Optimality.Results
+import SingularValueBounds.Optimality.Scalar
+import SingularValueBounds.Optimality.Statement
+import SingularValueBounds.Optimality.UnitUpper
+import SingularValueBounds.Optimality.Upper
 import SingularValueBounds.QuadraticForms.Basic
 import SingularValueBounds.QuadraticForms.Bounds
 import SingularValueBounds.QuadraticForms.Estimates
@@ -390,4 +398,4 @@ import SingularValueBounds.UnitUpper.Volumes
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
-are `SubGaussian.Current.general` and `SubGaussian.Current.unit`. -/
+are in `SubGaussian.Current` and `SubGaussian.Optimality`. -/
