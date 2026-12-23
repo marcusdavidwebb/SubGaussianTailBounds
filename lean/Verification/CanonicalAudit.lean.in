@@ -40,10 +40,10 @@ def main (args : List String) : IO Unit := do
   let env ← importModules #[@@CANDIDATE_IMPORTS@@] {}
     (loadExts := false) (level := .private)
   let targets := [`SubGaussian.Current.general, `SubGaussian.Current.unit,
+    `SubGaussian.Manuscript.symbolic, `SubGaussian.Manuscript.main,
     `SubGaussian.Optimality.unitLower, `SubGaussian.Optimality.unitUpper,
     `SubGaussian.Optimality.generalLower, `SubGaussian.Optimality.generalUpper]
   for name in targets do
-    let suffix := name.getString!
     let some info := env.checked.get.find? name |
       throw <| IO.userError s!"Missing canonical target: {name}"
     unless info.isTheorem do
@@ -52,7 +52,7 @@ def main (args : List String) : IO Unit := do
       throw <| IO.userError s!"Wrong universe parameters for canonical target: {name}"
     let levels := [Level.param `canonicalUniverse]
     let actual := info.type.instantiateLevelParams info.levelParams levels
-    let expected := mkConst (("CanonicalAcceptanceExpected." ++ suffix).toName) levels
+    let expected := mkConst (Name.str `CanonicalAcceptanceExpected name.getString!) levels
     unless Kernel.isDefEqGuarded env {} actual expected do
       throw <| IO.userError s!"Wrong exact canonical type: {name}"
   -- Full module replay already audits every declaration and its dependencies.

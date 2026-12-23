@@ -22,8 +22,12 @@ goal. Proposed coefficient or statement changes require conspicuous human review
 Git records previous results. There is no accepted-constants snapshot or automated
 componentwise comparison protocol.
 
-`lake build SingularValueBounds.CheckStatements` compiles the six exact
-claims using the root Lake project. Run `./lean/check-statements.sh` while
+`lake build SingularValueBounds.CheckStatements` compiles the two displayed
+numerical claims, the four slope obstructions and both formulations of
+[Theorem 1.1 in Webb--Lynch-Davies' Sharp tail bounds paper](MANUSCRIPT.md).
+The manuscript family imports only its own modules, the root statement and
+the trusted library dependencies. Keep its proof guide and proof paths in
+sync with mathematical changes. Run `./lean/check-statements.sh` while
 developing and `./lean/verify.sh` on the
 final relevant sources before merging. The latter includes independent kernel
 replay, exact types and universes, axiom audits and maintained-source coverage.

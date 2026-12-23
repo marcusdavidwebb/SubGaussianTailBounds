@@ -25,7 +25,7 @@ BUILD_SPEC.loader.exec_module(builder)
 
 @unittest.skipUnless(os.environ.get("SVB_LEAN_TEST_WORK_DIR"),
                      "Set SVB_LEAN_TEST_WORK_DIR to the existing external workspace.")
-class VerificationTests(unittest.TestCase):
+class LeanFixture(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.work = Path(os.environ["SVB_LEAN_TEST_WORK_DIR"]).resolve()
@@ -60,6 +60,45 @@ class VerificationTests(unittest.TestCase):
         result = self.run_lean("-o", str(path.with_suffix(".olean")), str(path))
         self.assertEqual(result.returncode, 0, result.stdout)
 
+    # The generator writes one definition per obstruction. Both focused
+    # fixtures use the generated types against distinct negative predicates.
+    obstruction_prefixes = tuple(f"def {name} " for name, *_ in gate.OBSTRUCTIONS)
+
+    def compile_predicates(self, positives):
+        self.compile("AcceptanceFixtures", positives + """namespace SubGaussian
+universe u
+def GeneralSingularValueTailBound (a b c d : ℝ) : Prop :=
+  ∀ (_ : Type u), False ∧ b = a
+def UnitSingularValueTailBound (a b c d : ℝ) : Prop :=
+  ∀ (_ : Type u), False ∧ d = c
+end SubGaussian
+""")
+
+    def compile_obstructions(self, *, extra="", cutoff="1.11", slope="δ", regime="General",
+                             missing=False, level="u", parameter="", kind="theorem", axiom=False):
+        source = """import AcceptanceFixtures
+namespace SubGaussian.Optimality
+universe u
+theorem unitLower : ∀ α β γ δ : ℝ, β ≤ 1.11 →
+    ¬ UnitSingularValueTailBound.{u} α β γ δ := fun _ _ _ _ _ h => (h PUnit).1
+theorem unitUpper : ∀ α β γ δ : ℝ, δ ≤ 0.99 →
+    ¬ UnitSingularValueTailBound.{u} α β γ δ := fun _ _ _ _ _ h => (h PUnit).1
+theorem generalLower : ∀ α β γ δ : ℝ, β ≤ 1.57 →
+    ¬ GeneralSingularValueTailBound.{u} α β γ δ := fun _ _ _ _ _ h => (h PUnit).1
+"""
+        if not missing:
+            if axiom:
+                source += "axiom invented : False\n"
+            binders = "_ _ _ _ _ _ h" if extra else "_ _ _ _ _ h"
+            proof = "False.elim invented" if axiom else f"fun {binders} => (h PUnit).1"
+            source += f"""def Companion : Prop := ∀ α β γ δ : ℝ, {extra}{slope} ≤ {cutoff} →
+    ¬ {regime}SingularValueTailBound.{{{level}}} α β γ δ
+{kind} generalUpper{parameter} : Companion := {proof}
+"""
+        self.compile("SingularValueBounds.Optimality.Results", source + "end SubGaussian.Optimality\n")
+
+
+class VerificationTests(LeanFixture):
     def test_changed_dependency_invalidates_cached_child_proof(self):
         (self.root / "lakefile.toml").write_text(
             'name = "freshness"\n[[lean_lib]]\nname = "Fixture"\n')
@@ -85,32 +124,35 @@ class VerificationTests(unittest.TestCase):
         self.assertIn("baseValue = 1", result.stdout)
 
     def test_theorem_types_universes_assumptions_and_axioms(self):
-        self.compile("AcceptanceFixtures", """import Mathlib.Data.Real.Basic
+        self.compile_predicates("""import Mathlib.Data.Real.Basic
 import Mathlib.Tactic.NormNum
 namespace AcceptanceFixtures
 universe u
 def Bound (a b c d : ℝ) : Prop := ∀ (_ : Type u), 0 < a ∧ 0 < b ∧ 0 < c ∧ 0 < d
 end AcceptanceFixtures
-namespace SubGaussian
-universe u
-def GeneralSingularValueTailBound (a b c d : ℝ) : Prop :=
-  ∀ (_ : Type u), False ∧ b = a
-def UnitSingularValueTailBound (a b c d : ℝ) : Prop :=
-  ∀ (_ : Type u), False ∧ d = c
-end SubGaussian
 """)
         # Keep the historical positive fixtures. Use the generator's actual
         # negative types against distinct synthetic predicates.
         expected = gate.expected_source()
-        negatives = expected[expected.index("def unitLower"):]
+        negatives = "".join(line for line in expected.splitlines(keepends=True)
+                            if line.startswith(self.obstruction_prefixes))
         self.compile("CanonicalAcceptanceExpected", """import AcceptanceFixtures
 namespace CanonicalAcceptanceExpected
 universe u
 noncomputable section
 def general : Prop := AcceptanceFixtures.Bound.{u} 3.84 1.58 2.35 1.50
 def unit : Prop := AcceptanceFixtures.Bound.{u} 1.32 1.12 2.32 1.42
-""" + negatives)
+def symbolic : Prop := ∀ (_ : Type u), True
+def main : Prop := ∀ (_ : Type u), True
+""" + negatives + "end\nend CanonicalAcceptanceExpected\n")
         self.compile_obstructions()
+        self.compile("SingularValueBounds.Manuscript.Results", """import AcceptanceFixtures
+namespace SubGaussian.Manuscript
+universe u
+theorem symbolic : ∀ (_ : Type u), True := fun _ => trivial
+theorem main : ∀ (_ : Type u), True := fun _ => trivial
+end SubGaussian.Manuscript
+""")
         auditor = self.root / "CanonicalAcceptanceAudit.lean"
         auditor.write_text(gate.external_audit_source(include_library=False))
         result = self.run_lean("--run", str(auditor))
@@ -146,7 +188,7 @@ def unit : Prop := AcceptanceFixtures.Bound.{u} 1.32 1.12 2.32 1.42
                     self.assertIn(error, result.stdout)
                 else:
                     self.assertEqual(result.returncode, 0, result.stdout)
-                    self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 6 targets", result.stdout)
+                    self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 8 targets", result.stdout)
 
         cases = (
             ("control", {}, None),
@@ -173,30 +215,7 @@ def unit : Prop := AcceptanceFixtures.Bound.{u} 1.32 1.12 2.32 1.42
                     self.assertIn("SubGaussian.Optimality." + target, result.stdout)
                 else:
                     self.assertEqual(result.returncode, 0, result.stdout)
-                    self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 6 targets", result.stdout)
-
-    def compile_obstructions(self, *, extra="", cutoff="1.11", slope="δ", regime="General",
-                             missing=False, level="u", parameter="", kind="theorem", axiom=False):
-        source = """import AcceptanceFixtures
-namespace SubGaussian.Optimality
-universe u
-theorem unitLower : ∀ α β γ δ : ℝ, β ≤ 1.11 →
-    ¬ UnitSingularValueTailBound.{u} α β γ δ := fun _ _ _ _ _ h => (h PUnit).1
-theorem unitUpper : ∀ α β γ δ : ℝ, δ ≤ 0.99 →
-    ¬ UnitSingularValueTailBound.{u} α β γ δ := fun _ _ _ _ _ h => (h PUnit).1
-theorem generalLower : ∀ α β γ δ : ℝ, β ≤ 1.57 →
-    ¬ GeneralSingularValueTailBound.{u} α β γ δ := fun _ _ _ _ _ h => (h PUnit).1
-"""
-        if not missing:
-            if axiom:
-                source += "axiom invented : False\n"
-            binders = "_ _ _ _ _ _ h" if extra else "_ _ _ _ _ h"
-            proof = "False.elim invented" if axiom else f"fun {binders} => (h PUnit).1"
-            source += f"""def Companion : Prop := ∀ α β γ δ : ℝ, {extra}{slope} ≤ {cutoff} →
-    ¬ {regime}SingularValueTailBound.{{{level}}} α β γ δ
-{kind} generalUpper{parameter} : Companion := {proof}
-"""
-        self.compile("SingularValueBounds.Optimality.Results", source + "end SubGaussian.Optimality\n")
+                    self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 8 targets", result.stdout)
 
     def test_indirect_trust_and_split_artifacts(self):
         worker = (SOURCE / "lean/Verification/ModuleReplay.lean").read_text()

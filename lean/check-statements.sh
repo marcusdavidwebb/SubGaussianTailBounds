@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Focused check of the same two exact targets used by full verification.
+# Focused check of the same eight exact targets used by full verification.
 set -euo pipefail
 source_dir="$(cd "$(dirname "$0")" && pwd -P)"
 if (( $# )); then

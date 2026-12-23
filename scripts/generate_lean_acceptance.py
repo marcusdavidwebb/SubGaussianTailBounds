@@ -20,6 +20,7 @@ BEGIN = b"<!-- canonical-statement:start -->"
 END = b"<!-- canonical-statement:end -->"
 CONSTANTS_PATH = Path("lean/SingularValueBounds/Canonical/Constants.lean")
 RESULTS_PATH = Path("lean/SingularValueBounds/Canonical/Results.lean")
+MANUSCRIPT_RESULTS_PATH = Path("lean/SingularValueBounds/Manuscript/Results.lean")
 FIELDS = ("Alpha", "Beta", "Gamma", "Delta")
 REGIMES = ("general", "unit")
 OPTIMALITY = Path("lean/SingularValueBounds/Optimality")
@@ -96,6 +97,13 @@ def expected_source() -> str:
         prop = ("General" if regime == "general" else "Unit") + "SingularValueTailBound"
         constants = " ".join(f"SubGaussian.Constants.{regime}{field}" for field in FIELDS)
         lines.append(f"def {regime} : Prop := SubGaussian.{prop}.{{u}} {constants}")
+    lines.extend([
+        "def symbolic : Prop := ∃ C₀ : ℝ, 0 < C₀ ∧",
+        "  SubGaussian.GeneralSingularValueTailBound.{u}",
+        "    C₀ (Real.sqrt (2 * C₀)) C₀ (Real.sqrt (C₀ / 2))",
+        "def main : Prop := ∃ α β γ δ : ℝ, 0 ≤ α ∧ 0 ≤ β ∧ 0 ≤ γ ∧ 0 ≤ δ ∧",
+        "  SubGaussian.GeneralSingularValueTailBound.{u} α β γ δ",
+    ])
     for name, regime, slope, cutoff in OBSTRUCTIONS:
         lines.append(f"def {name} : Prop := ∀ α β γ δ : ℝ, {slope} ≤ {cutoff} → "
                      f"¬ SubGaussian.{regime}SingularValueTailBound.{{u}} α β γ δ")
@@ -115,7 +123,8 @@ def render_lean_template(name: str, replacements: dict[str, str]) -> str:
 
 def external_audit_source(*, include_library: bool = True) -> str:
     modules = ["SingularValueBounds"] if include_library else [
-        "SingularValueBounds.Canonical.Results", "SingularValueBounds.Optimality.Results"]
+        "SingularValueBounds.Canonical.Results", "SingularValueBounds.Manuscript.Results",
+        "SingularValueBounds.Optimality.Results"]
     modules.append("CanonicalAcceptanceExpected")
     return render_lean_template("CanonicalAudit.lean.in", {
         "CANDIDATE_IMPORTS": ", ".join("{ module := `" + name + " }" for name in modules),
@@ -125,7 +134,7 @@ def external_audit_source(*, include_library: bool = True) -> str:
 def verify_sources(root: Path) -> None:
     root = root.resolve()
     verify(root)
-    for relative in (RESULTS_PATH, CONSTANTS_PATH,
+    for relative in (RESULTS_PATH, MANUSCRIPT_RESULTS_PATH, CONSTANTS_PATH,
                      OPTIMALITY / "Statement.lean", OPTIMALITY / "Results.lean"):
         path = root / relative
         if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(root):

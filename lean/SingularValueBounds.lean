@@ -276,6 +276,35 @@ import SingularValueBounds.LowerTable.Band39
 import SingularValueBounds.Main.SpectralBounds
 import SingularValueBounds.Main.Statement
 import SingularValueBounds.Main.VariationalOptimization
+import SingularValueBounds.Manuscript.Basic
+import SingularValueBounds.Manuscript.Budget
+import SingularValueBounds.Manuscript.Comparison
+import SingularValueBounds.Manuscript.Construction
+import SingularValueBounds.Manuscript.Correction
+import SingularValueBounds.Manuscript.Gaussian
+import SingularValueBounds.Manuscript.Iteration
+import SingularValueBounds.Manuscript.Lemma
+import SingularValueBounds.Manuscript.Means
+import SingularValueBounds.Manuscript.Process
+import SingularValueBounds.Manuscript.Projection
+import SingularValueBounds.Manuscript.Quadratic
+import SingularValueBounds.Manuscript.Reduced
+import SingularValueBounds.Manuscript.Resolvent
+import SingularValueBounds.Manuscript.ResolventBounds
+import SingularValueBounds.Manuscript.ResolventRoot
+import SingularValueBounds.Manuscript.ResolventUpdate
+import SingularValueBounds.Manuscript.Results
+import SingularValueBounds.Manuscript.Scalar
+import SingularValueBounds.Manuscript.ScalarCenter
+import SingularValueBounds.Manuscript.ScalarShifts
+import SingularValueBounds.Manuscript.ScalarTail
+import SingularValueBounds.Manuscript.ScalarWeight
+import SingularValueBounds.Manuscript.Scale
+import SingularValueBounds.Manuscript.Shifts
+import SingularValueBounds.Manuscript.Spectrum
+import SingularValueBounds.Manuscript.Tails
+import SingularValueBounds.Manuscript.Vector
+import SingularValueBounds.Manuscript.Weights
 import SingularValueBounds.Optimality.Column
 import SingularValueBounds.Optimality.Lower
 import SingularValueBounds.Optimality.Moment
@@ -398,4 +427,4 @@ import SingularValueBounds.UnitUpper.Volumes
 
 /-! Umbrella for every maintained proof source. The full local verifier checks
 this coverage and independently replays each module. The public entry points
-are in `SubGaussian.Current` and `SubGaussian.Optimality`. -/
+are in `SubGaussian.Current`, `SubGaussian.Manuscript` and `SubGaussian.Optimality`. -/

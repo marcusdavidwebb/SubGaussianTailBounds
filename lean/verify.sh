@@ -41,17 +41,19 @@ protected_files=(CanonicalAcceptanceExpected.lean CanonicalAcceptanceExpected.ol
   CanonicalAcceptanceAudit.lean
   "$work_dir/.lake/build/lib/lean/MainTheoremStatement.olean"
   "$work_dir/.lake/build/lib/lean/SingularValueBounds/Canonical/Constants.olean")
-if ! $focused; then
-  cp "$source_dir/Verification/ModuleReplay.lean" CanonicalModuleReplay.lean
-  protected_files+=(CanonicalModuleReplay.lean)
-fi
+cp "$source_dir/Verification/ModuleReplay.lean" CanonicalModuleReplay.lean
+cp "$source_dir/Verification/ManuscriptImports.lean" ManuscriptImports.lean
+cp "$source_dir/Verification/ManuscriptPaths.lean" ManuscriptPaths.lean
+protected_files+=(CanonicalModuleReplay.lean ManuscriptImports.lean ManuscriptPaths.lean)
 policy_before="$(shasum -a 256 "${protected_files[@]}")"
 SECONDS=0
 cd "$work_dir"
 build_args=(--source-root "$source_root" --work-dir "$work_dir" --elan "$elan_bin")
 if $focused; then
   build_args+=(--target SingularValueBounds.Canonical.Results
-    --target SingularValueBounds.Optimality.Results --target SingularValueBounds.CheckStatements)
+               --target SingularValueBounds.Manuscript.Results
+               --target SingularValueBounds.Optimality.Results
+               --target SingularValueBounds.CheckStatements)
 fi
 python3 "$source_root/scripts/build_lean_modules.py" "${build_args[@]}"
 printf 'BUILD_PHASE_SECONDS %s\n' "$SECONDS"
@@ -60,6 +62,28 @@ if [[ "$(shasum -a 256 "${protected_files[@]}")" != "$policy_before" ]]; then
   printf '%s\n' 'Verification inputs changed during compilation.' >&2
   exit 1
 fi
+# Bind the isolated checks and subsequent acceptance to the same new artifacts.
+manuscript_files=()
+while IFS= read -r -d '' source; do
+  relative="${source#"$source_dir/"}"
+  manuscript_files+=("$work_dir/.lake/build/lib/lean/${relative%.lean}.olean")
+done < <(find "$source_dir/SingularValueBounds/Manuscript" -type f -name '*.lean' -print0)
+(( ${#manuscript_files[@]} > 0 )) || exit 1
+manuscript_before="$(shasum -a 256 "${manuscript_files[@]}")"
+check_manuscript_files() {
+  if [[ "$(shasum -a 256 "${manuscript_files[@]}")" != "$manuscript_before" ]]; then
+    printf '%s\n' 'Manuscript artifacts changed between verification phases.' >&2
+    exit 1
+  fi
+}
+
+# Load the manuscript entry point alone before the combined type/axiom audit.
+SECONDS=0
+SVB_ELAN_BIN="$elan_bin" python3 "$source_root/scripts/check_manuscript_imports.py" --work-dir "$work_dir" \
+  --worker "$check_dir/CanonicalModuleReplay.lean" --checker "$check_dir/ManuscriptImports.lean"
+"$elan_bin" run "$toolchain" lean --run ManuscriptPaths.lean
+check_manuscript_files
+printf 'MANUSCRIPT_AUDIT_SECONDS %s\n' "$SECONDS"
 SECONDS=0
 if $focused; then
   "$elan_bin" run "$toolchain" lean --run CanonicalAcceptanceAudit.lean -- --focused
@@ -69,6 +93,7 @@ else
     --worker "$check_dir/CanonicalModuleReplay.lean" \
     --auditor "$check_dir/CanonicalAcceptanceAudit.lean" --source-dir "$source_dir"
 fi
+check_manuscript_files
 printf 'AUDIT_PHASE_SECONDS %s\n' "$SECONDS"
 if [[ "$(shasum -a 256 "${protected_files[@]}")" != "$policy_before" ]]; then
   printf '%s\n' 'Verification inputs changed during the audit.' >&2
@@ -81,7 +106,7 @@ cp "$snapshot_file" "$check_dir/inputs.json"
 read -r inputs_hash _ < <(shasum -a 256 "$check_dir/inputs.json")
 printf 'CHECKED_INPUTS_SHA256 %s\n' "$inputs_hash"
 if $focused; then
-  printf '%s\n' 'PASS: all six stated Lean propositions, exact universes and allowed axioms.'
+  printf '%s\n' 'PASS: eight stated Lean propositions, exact universes, allowed axioms and manuscript checks.'
 else
-  printf '%s\n' 'PASS: all six Lean results, full independent kernel replay, source coverage and allowed axioms.'
+  printf '%s\n' 'PASS: eight Lean results, manuscript checks, full independent kernel replay, source coverage and allowed axioms.'
 fi

@@ -1,14 +1,26 @@
-# Checking the Lean proof
+# Checking the Lean proofs
+
+**[Read the proof alongside the paper](../MANUSCRIPT.md)** on GitHub, or use
+the commands below to have Lean check it. The [Manuscript directory](SingularValueBounds/Manuscript/) contains the proof
+of Theorem 1.1. The [numerical proofs](../README.md#numerical-proofs-of-13-and-14)
+establish the explicit constants separately.
 
 ## First-time setup and Lake build
 
-Install [Elan](https://github.com/leanprover/elan), Git and ensure that `lake`
-is on your `PATH`. From a fresh checkout, run:
+Install [Elan](https://github.com/leanprover/elan) and Git. Use the same
+branch or commit as the guide you are reading. On GitHub you can select the
+branch, choose **Code → Download ZIP** and unpack it, or use a Git checkout.
+In the directory containing `lean-toolchain` and `lakefile.toml`, run
 
 ```sh
 lake exe cache get
-lake build
+lake build SingularValueBounds.Manuscript.Results
 ```
+
+This checks the [argument in Sections 2 and 3](../MANUSCRIPT.md#section-2).
+If you see `Build completed successfully`, Lake has checked the target,
+possibly reusing compiled imports. To include the proofs of the numerical
+constants and the slope obstructions, run `lake build` as well.
 
 Elan selects Lean **4.33.1** from [lean-toolchain](../lean-toolchain), installing
 it if necessary. Lake obtains the revisions in [lake-manifest.json](../lake-manifest.json)
@@ -19,11 +31,13 @@ may still need compilation. Mathlib normally stores its download cache in
 `$XDG_CACHE_HOME/mathlib` or `~/.cache/mathlib`; set `MATHLIB_CACHE_DIR` to use
 another external directory.
 
-[CheckStatements.lean](SingularValueBounds/CheckStatements.lean) displays the two
-bounds at their exact coefficients and applies `SubGaussian.Current.general.{u}`
-and `SubGaussian.Current.unit.{u}`. It also applies the four theorems
-`unitLower`, `unitUpper`, `generalLower` and `generalUpper` in
-`SubGaussian.Optimality`. All six types use the actual
+[CheckStatements.lean](SingularValueBounds/CheckStatements.lean) checks the
+two numerical claims at their exact coefficients and both formulations of
+[the manuscript theorem](../MANUSCRIPT.md). It applies
+`SubGaussian.Current.general.{u}`, `SubGaussian.Current.unit.{u}`,
+`SubGaussian.Manuscript.symbolic.{u}` and `SubGaussian.Manuscript.main.{u}`.
+It also checks the four obstructions `unitLower`, `unitUpper`, `generalLower`
+and `generalUpper` in `SubGaussian.Optimality`. All eight types use the
 [root statement](../MainTheoremStatement.lean). This module is the default Lake
 target; `lake build SingularValueBounds.CheckStatements` selects it explicitly.
 A Lake build can reuse existing
@@ -31,7 +45,9 @@ compiled artifacts and does not perform the independent audits below.
 
 ## Additional verification
 
-From the repository root:
+After configuring the [external workspace](#environment-and-storage), run these
+commands from the repository root. The [report guide](../MANUSCRIPT.md#reading-the-verification-report)
+explains how to recognise the manuscript checks.
 
 ```sh
 ./lean/check-statements.sh
@@ -40,8 +56,8 @@ From the repository root:
 
 These scripts require Bash, Git, Python 3.11 or newer and `shasum`, plus the
 existing external setup described below. Both build the needed modules and check the
-same six exact propositions for arbitrary sample-space universes. The focused
-command audits all six results and their transitive axioms, trusting compiled
+same eight exact propositions for arbitrary sample-space universes. The focused
+command audits the eight results and their transitive axioms, trusting compiled
 imports. The full command also builds and independently replays every maintained
 proof module through Lean's kernel, checks source coverage and binds the report
 to unchanged source/artifact inputs. There is no separate accepted checkout or
@@ -59,6 +75,12 @@ supplied `SVB_PACKAGES_DIR` must already contain the pinned packages. Lake's cac
 retrieval and builds may write compiled artifacts into that directory, so use a
 project-owned package directory rather than a dependency tree shared with another
 project.
+
+A standard checkout's `.lake/packages` is inside the source tree. The audit
+scripts require a separate package directory outside it. If you already have
+a second checkout of this project with the pinned dependencies built, you
+can set `SVB_PACKAGES_DIR` to the absolute path of that checkout's
+`.lake/packages`. The project build directories stay separate.
 
 The default external workspace is
 `~/Lean/SubGaussianTailBounds/<checkout-id>/nla-4.33.1/`, where the ID depends on
@@ -98,7 +120,12 @@ project-clean builds with existing dependency artifacts from incremental checks.
 
 ## Source layout
 
-Start at [Canonical/Results.lean](SingularValueBounds/Canonical/Results.lean).
+The [manuscript entry point](SingularValueBounds/Manuscript/Results.lean) imports
+the independent proof family in `Manuscript/`. It can be built alone with
+`lake build SingularValueBounds.Manuscript.Results`. The
+[guide](../MANUSCRIPT.md) maps the proof steps and gives a bounded build command.
+
+For the numerical results start at [Canonical/Results.lean](SingularValueBounds/Canonical/Results.lean).
 The root statement defines the propositions and
 [Constants.lean](SingularValueBounds/Canonical/Constants.lean) supplies their exact
 rational coefficients. `Canonical/` transfers the row and spectral statements
@@ -168,12 +195,32 @@ documents. Check generator reproducibility and the Git revision separately.
 
 ## Verification policy
 
-The expected types are compiled against the root and canonical constants
-before loading the implementations. In particular the four negative types
+Both checks elaborate the expected propositions against the root and the
+numerical constants before loading any implementation. The four negative types
 expand the root predicates directly, independently of the companion aliases.
-Both checks require six named theorem declarations with exactly one universe
-parameter and the expected types. The only allowed axioms are `propext`,
-`Classical.choice` and `Quot.sound`.
+The auditor imports
+with extensions disabled and private declarations available. It checks that
+each target is a theorem with one universe parameter and the required kernel
+type. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
+Two additional checks inspect the manuscript entry point in isolation before
+the combined audit. Each uses a separate process with extensions disabled.
+
+* [Import check](../scripts/check_manuscript_imports.py). Lean parses the
+  source headers and reports the actual compiled closure. Both graphs must
+  include every manuscript module and the real statement. All other imports
+  must belong to the existing trusted library inventory. This rejects paths
+  through old project helpers, even indirectly.
+* [Proof paths](Verification/ManuscriptPaths.lean). Starting at the existential
+  theorem, the checker follows constants in declaration values, including
+  opaque theorem bodies. It records paths to named steps and checks which
+  module owns each one. This is a syntactic dependency check. The mathematical
+  use of those steps also needs source review.
+
+The verifier compares hashes of the manuscript artifacts before and after
+the isolated checks and again after the combined audit. The full check retains independent replay of all project
+modules, including the real statement, all three proof families, the umbrella,
+the statement checks and the generated expected propositions.
 
 The replay worker loads Mathlib and pinned NLA-lib
 `6491e7528c1b1e68e46301cde6a76ae153e8e834` from compiled dependencies.
