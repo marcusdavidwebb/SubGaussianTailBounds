@@ -40,3 +40,19 @@ the builds and replay. Lean checked proof terms. C++ and Python supported
 witness search, and Python regenerates the tables. Wolfram assisted with
 algebra and Lean search tools located declarations. No numerical oracle is
 trusted. These model reviews do not imply human review, authorship or priority.
+
+## Optimality of the slopes — 23 December 2026
+
+Codex implemented the supplied one-column counterexamples. GPT-6.3 Astra
+workers proved the scalar MGF inequalities, finite product construction,
+zero-column obstructions and Gaussian upper obstruction, and reviewed the
+proofs and verification changes. The coordinator proved the finite exponential
+moment comparison for the general upper tail, combined the obstructions
+with admissibility and extended the auditor, tests and documentation.
+
+Lean checks the numerical inequalities. Python and Wolfram supported
+arithmetic checks and Lean search helped locate declarations. The sparse
+example has precedent in Jeong–Li–Plan–Yılmaz, as discussed above.
+The exact real-slope arguments are distinguished from the formal results
+in [OPTIMALITY.md](OPTIMALITY.md). Human review, authorship and priority
+remain separate questions.

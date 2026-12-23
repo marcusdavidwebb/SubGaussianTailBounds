@@ -44,6 +44,12 @@ class TheoremTexTests(unittest.TestCase):
         self.assertIn(b"| 0.42 | 1.12 | 0.00 | 1.00 |", self.readme.read_bytes())
         self.assertIn(b"Additional hypothesis.", self.tex.read_bytes())
 
+    def test_optimality_is_outside_generated_theorem(self):
+        readme = self.readme.read_text()
+        self.assertIn("\n## Optimality of the slopes\n", readme)
+        self.assertNotIn("Optimality of the slopes", generator.theorem_section(readme))
+        self.assertIn("| Unit:", generator.theorem_section(readme))
+
     def test_canonical_source_rejects_shadows_and_stale_readme(self):
         generator.canonical.verify(self.root)
         shadow = self.root / "nested" / "MainTheoremStatement.lean"

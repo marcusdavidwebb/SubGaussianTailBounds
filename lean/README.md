@@ -20,8 +20,10 @@ may still need compilation. Mathlib normally stores its download cache in
 another external directory.
 
 [CheckStatements.lean](SingularValueBounds/CheckStatements.lean) displays the two
-claims at their exact coefficients and applies `SubGaussian.Current.general.{u}`
-and `SubGaussian.Current.unit.{u}`. Their proposition definitions are in the actual
+bounds at their exact coefficients and applies `SubGaussian.Current.general.{u}`
+and `SubGaussian.Current.unit.{u}`. It also applies the four theorems
+`unitLower`, `unitUpper`, `generalLower` and `generalUpper` in
+`SubGaussian.Optimality`. All six types use the actual
 [root statement](../MainTheoremStatement.lean). This module is the default Lake
 target; `lake build SingularValueBounds.CheckStatements` selects it explicitly.
 A Lake build can reuse existing
@@ -38,8 +40,8 @@ From the repository root:
 
 These scripts require Bash, Git, Python 3.11 or newer and `shasum`, plus the
 existing external setup described below. Both build the needed modules and check the
-same two exact propositions for arbitrary sample-space universes. The focused
-command audits the two results and their transitive axioms, trusting compiled
+same six exact propositions for arbitrary sample-space universes. The focused
+command audits all six results and their transitive axioms, trusting compiled
 imports. The full command also builds and independently replays every maintained
 proof module through Lean's kernel, checks source coverage and binds the report
 to unchanged source/artifact inputs. There is no separate accepted checkout or
@@ -107,6 +109,13 @@ provides the correction rule. `LowerGeometry/`, `LowerEntropy/`,
 `LowerSupport/` and `LowerTable/` supply the moment, determinant and integration
 estimates. `KL/` retains shared scalar and matrix lemmas.
 
+[Optimality/Statement.lean](SingularValueBounds/Optimality/Statement.lean)
+imports only the root statement. The one-column counterexamples are
+independent of the admissibility proofs. [Optimality/Results.lean](SingularValueBounds/Optimality/Results.lean)
+imports the admissibility proofs to show attainment of the four grid minima.
+See [Optimality of the slopes](../OPTIMALITY.md) for the examples and the
+scope of the formal results.
+
 [SingularValueBounds.lean](SingularValueBounds.lean) imports all maintained
 mathematical modules. `Verification/` and `scripts/` implement source enumeration,
 bounded build scheduling and the independent kernel/type/axiom audits. Python
@@ -158,6 +167,13 @@ not include the witness text and JSON inputs, workflow, tests or rendered
 documents. Check generator reproducibility and the Git revision separately.
 
 ## Verification policy
+
+The expected types are compiled against the root and canonical constants
+before loading the implementations. In particular the four negative types
+expand the root predicates directly, independently of the companion aliases.
+Both checks require six named theorem declarations with exactly one universe
+parameter and the expected types. The only allowed axioms are `propext`,
+`Classical.choice` and `Quot.sound`.
 
 The replay worker loads Mathlib and pinned NLA-lib
 `6491e7528c1b1e68e46301cde6a76ae153e8e834` from compiled dependencies.

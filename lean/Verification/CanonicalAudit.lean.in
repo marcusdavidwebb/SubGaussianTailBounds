@@ -39,9 +39,11 @@ def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   let env ← importModules #[@@CANDIDATE_IMPORTS@@] {}
     (loadExts := false) (level := .private)
-  let targets := [`SubGaussian.Current.general, `SubGaussian.Current.unit]
-  for suffix in ["general", "unit"] do
-    let name := ("SubGaussian.Current." ++ suffix).toName
+  let targets := [`SubGaussian.Current.general, `SubGaussian.Current.unit,
+    `SubGaussian.Optimality.unitLower, `SubGaussian.Optimality.unitUpper,
+    `SubGaussian.Optimality.generalLower, `SubGaussian.Optimality.generalUpper]
+  for name in targets do
+    let suffix := name.getString!
     let some info := env.checked.get.find? name |
       throw <| IO.userError s!"Missing canonical target: {name}"
     unless info.isTheorem do
@@ -55,4 +57,4 @@ def main (args : List String) : IO Unit := do
       throw <| IO.userError s!"Wrong exact canonical type: {name}"
   -- Full module replay already audits every declaration and its dependencies.
   if args != ["--verified-module-replay"] then checkAxioms env targets
-  IO.println "CANONICAL_ACCEPTANCE_COMPLETE 2 targets"
+  IO.println s!"CANONICAL_ACCEPTANCE_COMPLETE {targets.length} targets"

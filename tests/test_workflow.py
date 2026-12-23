@@ -80,11 +80,21 @@ class WorkflowTests(unittest.TestCase):
         report = """AUDIT_MODULE SingularValueBounds.Proof
 AUDIT_TARGET SubGaussian.Current.general
 AUDIT_TARGET SubGaussian.Current.unit
+AUDIT_TARGET SubGaussian.Optimality.unitLower
+AUDIT_TARGET SubGaussian.Optimality.unitUpper
+AUDIT_TARGET SubGaussian.Optimality.generalLower
+AUDIT_TARGET SubGaussian.Optimality.generalUpper
 AUDIT_AXIOMS [propext, Classical.choice, Quot.sound]
-AUDIT_COMPLETE 2 targets; 10 visited constants
-CANONICAL_ACCEPTANCE_COMPLETE 2 targets
+AUDIT_COMPLETE 6 targets; 10 visited constants
+CANONICAL_ACCEPTANCE_COMPLETE 6 targets
 """
         replay.validate_report(report, self.lean)
+        with self.assertRaisesRegex(ValueError, "Missing final declarations.*generalUpper"):
+            replay.validate_report(report.replace("generalUpper", "other"), self.lean)
+        with self.assertRaisesRegex(ValueError, "acceptance check did not complete"):
+            stale = report.replace("CANONICAL_ACCEPTANCE_COMPLETE 6 targets",
+                                   "CANONICAL_ACCEPTANCE_COMPLETE 2 targets")
+            replay.validate_report(stale, self.lean)
         (self.lean / "SingularValueBounds/Omitted.lean").write_text("-- omitted proof\n")
         with self.assertRaisesRegex(ValueError, "Project import coverage"):
             replay.validate_report(report, self.lean)
@@ -97,6 +107,9 @@ CANONICAL_ACCEPTANCE_COMPLETE 2 targets
                  "SingularValueBounds.Proof", "SingularValueBounds.Generated.Table"}
         (self.lean / "SingularValueBounds/Generated").mkdir()
         (self.lean / "SingularValueBounds/Generated/Table.lean").write_text("-- generated\n")
+        (self.lean / "SingularValueBounds/Optimality").mkdir()
+        (self.lean / "SingularValueBounds/Optimality/Results.lean").write_text("-- results\n")
+        names.add("SingularValueBounds.Optimality.Results")
         plan = {name: replay.Module(name, self.root / (name + ".olean"), frozenset())
                 for name in names}
         replay.require_replay_coverage(plan, self.lean)

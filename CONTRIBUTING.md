@@ -8,6 +8,11 @@ conventions, non-strict events, endpoints and probability bounds. Numerical
 obligations must be Lean proofs, with only `propext`, `Classical.choice` and
 `Quot.sound` as foundational axioms.
 
+Preserve the four independent [slope obstructions](OPTIMALITY.md) and
+their grid minima. Test each slope with the other coefficients unrestricted.
+For a uniform obstruction, one fixed admissible proxy suffices. Keep the
+expected negative types in the verifier independent of companion aliases.
+
 Proof methods, auxiliary constants, numerical witnesses, internal APIs and module
 boundaries may change. Prefer simpler arguments and sufficient precision.
 Published upper-bound coefficients use exact rationals with two decimal places;
@@ -17,7 +22,7 @@ goal. Proposed coefficient or statement changes require conspicuous human review
 Git records previous results. There is no accepted-constants snapshot or automated
 componentwise comparison protocol.
 
-`lake build SingularValueBounds.CheckStatements` compiles the two displayed
+`lake build SingularValueBounds.CheckStatements` compiles the six exact
 claims using the root Lake project. Run `./lean/check-statements.sh` while
 developing and `./lean/verify.sh` on the
 final relevant sources before merging. The latter includes independent kernel

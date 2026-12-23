@@ -91,16 +91,26 @@ namespace AcceptanceFixtures
 universe u
 def Bound (a b c d : ℝ) : Prop := ∀ (_ : Type u), 0 < a ∧ 0 < b ∧ 0 < c ∧ 0 < d
 end AcceptanceFixtures
+namespace SubGaussian
+universe u
+def GeneralSingularValueTailBound (a b c d : ℝ) : Prop :=
+  ∀ (_ : Type u), False ∧ b = a
+def UnitSingularValueTailBound (a b c d : ℝ) : Prop :=
+  ∀ (_ : Type u), False ∧ d = c
+end SubGaussian
 """)
+        # Keep the historical positive fixtures. Use the generator's actual
+        # negative types against distinct synthetic predicates.
+        expected = gate.expected_source()
+        negatives = expected[expected.index("def unitLower"):]
         self.compile("CanonicalAcceptanceExpected", """import AcceptanceFixtures
 namespace CanonicalAcceptanceExpected
 universe u
 noncomputable section
 def general : Prop := AcceptanceFixtures.Bound.{u} 3.84 1.58 2.35 1.50
 def unit : Prop := AcceptanceFixtures.Bound.{u} 1.32 1.12 2.32 1.42
-end
-end CanonicalAcceptanceExpected
-""")
+""" + negatives)
+        self.compile_obstructions()
         auditor = self.root / "CanonicalAcceptanceAudit.lean"
         auditor.write_text(gate.external_audit_source(include_library=False))
         result = self.run_lean("--run", str(auditor))
@@ -127,6 +137,8 @@ end CanonicalAcceptanceExpected
                     lines.append("  exact False.elim invented" if changes.get("axiom") else
                                  "  intro Ω; exact ⟨by norm_num, by norm_num, by norm_num, by norm_num⟩")
                 lines.append("end SubGaussian.Current")
+                if name == "valid":
+                    positive_control = "\n".join(lines)
                 self.compile("SingularValueBounds.Canonical.Results", "\n".join(lines))
                 result = self.run_lean("--run", str(auditor), "--", "--focused")
                 if error:
@@ -134,7 +146,57 @@ end CanonicalAcceptanceExpected
                     self.assertIn(error, result.stdout)
                 else:
                     self.assertEqual(result.returncode, 0, result.stdout)
-                    self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 2 targets", result.stdout)
+                    self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 6 targets", result.stdout)
+
+        cases = (
+            ("control", {}, None),
+            ("weakened alias", {"extra": "0 ≤ α → "}, "Wrong exact canonical type"),
+            ("hundredth", {"cutoff": "1.10"}, "Wrong exact canonical type"),
+            ("swapped tail", {"slope": "β"}, "Wrong exact canonical type"),
+            ("wrong regime", {"regime": "Unit"}, "Wrong exact canonical type"),
+            ("missing", {"missing": True}, "Missing canonical target"),
+            ("universe", {"level": "0"}, "Wrong universe parameters"),
+            ("assumption", {"parameter": " (_h : True)"}, "Wrong exact canonical type"),
+            ("definition", {"kind": "def"}, "must be a theorem declaration"),
+            ("axiom", {"axiom": True}, "Forbidden axiom in canonical dependencies"),
+        )
+        # Restore valid positive results before varying the negative target.
+        self.compile("SingularValueBounds.Canonical.Results", positive_control)
+        for name, changes, error in cases:
+            with self.subTest(obstruction=name):
+                self.compile_obstructions(**changes)
+                result = self.run_lean("--run", str(auditor), "--", "--focused")
+                if error:
+                    self.assertNotEqual(result.returncode, 0, result.stdout)
+                    self.assertIn(error, result.stdout)
+                    target = "invented" if changes.get("axiom") else "generalUpper"
+                    self.assertIn("SubGaussian.Optimality." + target, result.stdout)
+                else:
+                    self.assertEqual(result.returncode, 0, result.stdout)
+                    self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 6 targets", result.stdout)
+
+    def compile_obstructions(self, *, extra="", cutoff="1.11", slope="δ", regime="General",
+                             missing=False, level="u", parameter="", kind="theorem", axiom=False):
+        source = """import AcceptanceFixtures
+namespace SubGaussian.Optimality
+universe u
+theorem unitLower : ∀ α β γ δ : ℝ, β ≤ 1.11 →
+    ¬ UnitSingularValueTailBound.{u} α β γ δ := fun _ _ _ _ _ h => (h PUnit).1
+theorem unitUpper : ∀ α β γ δ : ℝ, δ ≤ 0.99 →
+    ¬ UnitSingularValueTailBound.{u} α β γ δ := fun _ _ _ _ _ h => (h PUnit).1
+theorem generalLower : ∀ α β γ δ : ℝ, β ≤ 1.57 →
+    ¬ GeneralSingularValueTailBound.{u} α β γ δ := fun _ _ _ _ _ h => (h PUnit).1
+"""
+        if not missing:
+            if axiom:
+                source += "axiom invented : False\n"
+            binders = "_ _ _ _ _ _ h" if extra else "_ _ _ _ _ h"
+            proof = "False.elim invented" if axiom else f"fun {binders} => (h PUnit).1"
+            source += f"""def Companion : Prop := ∀ α β γ δ : ℝ, {extra}{slope} ≤ {cutoff} →
+    ¬ {regime}SingularValueTailBound.{{{level}}} α β γ δ
+{kind} generalUpper{parameter} : Companion := {proof}
+"""
+        self.compile("SingularValueBounds.Optimality.Results", source + "end SubGaussian.Optimality\n")
 
     def test_indirect_trust_and_split_artifacts(self):
         worker = (SOURCE / "lean/Verification/ModuleReplay.lean").read_text()
@@ -150,6 +212,12 @@ end CanonicalAcceptanceExpected
         result = self.run_lean("--run", str(path), "--", "check", "SplitProof")
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertIn("Split project module artifacts are not supported", result.stdout)
+        self.compile("SingularValueBounds.Optimality.Statement", "import Init\n")
+        self.compile("FixtureDependency", "import SingularValueBounds.Optimality.Statement\n")
+        result = self.run_lean("--run", str(path), "--", "inventory")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Project module in trusted closure: SingularValueBounds.Optimality.Statement",
+                      result.stdout)
         # MainTheoremStatement comes from the real project build on LEAN_PATH.
         self.compile("FixtureDependency", "import MainTheoremStatement\n")
         result = self.run_lean("--run", str(path), "--", "inventory")

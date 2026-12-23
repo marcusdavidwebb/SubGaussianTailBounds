@@ -131,7 +131,7 @@ def validate_report(report: str, source_dir: Path) -> tuple[int, int]:
     """
     if re.search(r"error:|sorryAx", report):
         raise ValueError("The Lean audit reports an error or sorryAx.")
-    if not re.search(r"^CANONICAL_ACCEPTANCE_COMPLETE 2 targets$", report, re.MULTILINE):
+    if re.findall(r"^CANONICAL_ACCEPTANCE_COMPLETE (.*)$", report, re.MULTILINE) != ["6 targets"]:
         raise ValueError("The exact canonical acceptance check did not complete.")
     targets = re.findall(r"^AUDIT_TARGET (\S+)$", report, re.MULTILINE)
     complete = re.findall(r"^AUDIT_COMPLETE (\d+) targets; (\d+) visited constants$",
@@ -147,9 +147,14 @@ def validate_report(report: str, source_dir: Path) -> tuple[int, int]:
     used = {name.strip() for name in axioms[0].split(",") if name.strip()}
     if not used <= ALLOWED_AXIOMS:
         raise ValueError(f"Unexpected logical axioms: {sorted(used - ALLOWED_AXIOMS)}")
-    final_targets = {"SubGaussian.Current.general", "SubGaussian.Current.unit"}
-    if not final_targets <= set(targets):
-        raise ValueError("A final current-theorem declaration is absent from the audit.")
+    final_targets = {
+        "SubGaussian.Current.general", "SubGaussian.Current.unit",
+        "SubGaussian.Optimality.unitLower", "SubGaussian.Optimality.unitUpper",
+        "SubGaussian.Optimality.generalLower", "SubGaussian.Optimality.generalUpper",
+    }
+    missing = final_targets - set(targets)
+    if missing:
+        raise ValueError(f"Missing final declarations from the audit: {sorted(missing)}")
     sources = maintained_modules(source_dir)
     imports = set(re.findall(r"^import (SingularValueBounds\.\S+)$",
                              (source_dir / "SingularValueBounds.lean").read_text(), re.MULTILINE))
