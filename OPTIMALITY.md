@@ -45,7 +45,7 @@ For the [general upper tail](lean/SingularValueBounds/Optimality/Upper.lean)
 use $z=144$, $K=3.57$ and $\theta=10^{-5}$. The proposed bound would hold
 with threshold $A_0+bt$ for $A_0=\sqrt m+C$, some fixed $C\ge0$ and
 $b=5.9745\ge1.11K\sqrt L$. At each possible length $r$, use
-$t=\max(0,(r-A_0)/b)$, bounding the probability by one below $A$.
+$t=\max(0,(r-A_0)/b)$, bounding the probability by one below $A_0$.
 Completing the square and summing over at most $m+1$ lengths gives
 
 ```math
@@ -55,8 +55,8 @@ Completing the square and summing over at most $m+1$ lengths gives
 ```
 
 [Lean checks](lean/SingularValueBounds/Optimality/Moment.lean) that the
-logarithm on the left divided by $m$ exceeds $0.000010007148$, whereas
-$\theta/(1-2b^2\theta)<0.000010007145$. Taking $m=N^2$ and using
+logarithm on the left divided by $m$ exceeds $0.000010007148$ and bounds
+the exponent on the right by $0.000010007145 A_0^2$. Taking $m=N^2$ and using
 $\log(N^2+1)\le 2N$ makes the contradiction explicit.
 
 ### A Gaussian entry
