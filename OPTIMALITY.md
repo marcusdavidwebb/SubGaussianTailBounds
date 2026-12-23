@@ -104,8 +104,8 @@ D=\sup_{z\ge3}\frac{\sqrt{z-1}}{2K_z\sqrt{L_z}},\qquad
 1.112446016027<D<1.112446016030 .
 ```
 
-For necessity, $\operatorname{Var}(Y_z^2)=z-1$. By the central limit theorem
-and the law of large numbers,
+The variance of $Y_z^2$ is $z-1$. By the central limit theorem and the law
+of large numbers,
 
 ```math
 R-\sqrt m=\frac{\sum_i(Y_{z,i}^2-1)/\sqrt m}{1+R/\sqrt m}
