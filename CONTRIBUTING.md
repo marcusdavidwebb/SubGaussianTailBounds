@@ -18,7 +18,10 @@ Git records previous results. There is no accepted-constants snapshot or automat
 componentwise comparison protocol.
 
 `lake build SingularValueBounds.CheckStatements` compiles the two displayed
-claims using the root Lake project. Run `./lean/check-statements.sh` while
+numerical claims and both formulations of the [resolvent proof](MANUSCRIPT.md).
+The manuscript family imports only its own modules, the root statement and
+the trusted library dependencies. Keep its proof guide and proof paths in
+sync with mathematical changes. Run `./lean/check-statements.sh` while
 developing and `./lean/verify.sh` on the
 final relevant sources before merging. The latter includes independent kernel
 replay, exact types and universes, axiom audits and maintained-source coverage.

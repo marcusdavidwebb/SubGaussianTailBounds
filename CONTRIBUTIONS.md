@@ -40,3 +40,28 @@ the builds and replay. Lean checked proof terms. C++ and Python supported
 witness search, and Python regenerates the tables. Wolfram assisted with
 algebra and Lean search tools located declarations. No numerical oracle is
 trusted. These model reviews do not imply human review, authorship or priority.
+
+## Resolvent proof of Theorem 1.1 — 23 December 2026
+
+Marcus Webb supplied the mathematical argument from the joint manuscript
+with Morgan Lynch-Davies and the specification for its independent Lean
+formalisation. The [proof guide](MANUSCRIPT.md) records the source comparisons
+and local proof choices. The numerical results and their constants are unchanged.
+
+Codex coordinated the work. GPT-6.3 Astra workers developed the deterministic
+resolvent and correction lemmas, the centred and weighted exponential
+estimates, the Gaussian comparison and the quadratic-form bounds. They also
+reviewed the proof map, implemented the import and exact-target checks, and
+tested failure cases. The lead developed the adapted iteration, barrier
+invariants, correction budget, spectral and tail arguments, assembled the
+proof and added proof-body dependency checks. Lean checked the proof terms.
+Python coordinated builds and tests. The Lean language server checked the
+pinned environment and Wolfram supported scalar calculations.
+
+The two manuscript targets compiled against the root in isolation. The
+development audit traced 78 proof dependencies. Tests rejected changed
+symbolic constants, altered statements, forbidden imports and an unused
+lemma. The pull request records the final revision and verification results.
+
+The model reviews do not decide human approval, authorship or priority.
+The earlier attribution questions and the authors' responsibilities stand.

@@ -19,9 +19,12 @@ may still need compilation. Mathlib normally stores its download cache in
 `$XDG_CACHE_HOME/mathlib` or `~/.cache/mathlib`; set `MATHLIB_CACHE_DIR` to use
 another external directory.
 
-[CheckStatements.lean](SingularValueBounds/CheckStatements.lean) displays the two
-claims at their exact coefficients and applies `SubGaussian.Current.general.{u}`
-and `SubGaussian.Current.unit.{u}`. Their proposition definitions are in the actual
+[CheckStatements.lean](SingularValueBounds/CheckStatements.lean) checks the
+two numerical claims at their exact coefficients and both formulations of
+[the manuscript theorem](../MANUSCRIPT.md). It applies
+`SubGaussian.Current.general.{u}`, `SubGaussian.Current.unit.{u}`,
+`SubGaussian.Manuscript.symbolic.{u}` and `SubGaussian.Manuscript.main.{u}`.
+Their proposition definitions are in the actual
 [root statement](../MainTheoremStatement.lean). This module is the default Lake
 target; `lake build SingularValueBounds.CheckStatements` selects it explicitly.
 A Lake build can reuse existing
@@ -38,8 +41,8 @@ From the repository root:
 
 These scripts require Bash, Git, Python 3.11 or newer and `shasum`, plus the
 existing external setup described below. Both build the needed modules and check the
-same two exact propositions for arbitrary sample-space universes. The focused
-command audits the two results and their transitive axioms, trusting compiled
+same four exact propositions for arbitrary sample-space universes. The focused
+command audits the four results and their transitive axioms, trusting compiled
 imports. The full command also builds and independently replays every maintained
 proof module through Lean's kernel, checks source coverage and binds the report
 to unchanged source/artifact inputs. There is no separate accepted checkout or
@@ -96,7 +99,12 @@ project-clean builds with existing dependency artifacts from incremental checks.
 
 ## Source layout
 
-Start at [Canonical/Results.lean](SingularValueBounds/Canonical/Results.lean).
+The [manuscript entry point](SingularValueBounds/Manuscript/Results.lean) imports
+the independent proof family in `Manuscript/`. It can be built alone with
+`lake build SingularValueBounds.Manuscript.Results`. The
+[guide](../MANUSCRIPT.md) maps the proof steps and gives a bounded build command.
+
+For the numerical results start at [Canonical/Results.lean](SingularValueBounds/Canonical/Results.lean).
 The root statement defines the propositions and
 [Constants.lean](SingularValueBounds/Canonical/Constants.lean) supplies their exact
 rational coefficients. `Canonical/` transfers the row and spectral statements
@@ -158,6 +166,31 @@ not include the witness text and JSON inputs, workflow, tests or rendered
 documents. Check generator reproducibility and the Git revision separately.
 
 ## Verification policy
+
+Both checks elaborate the expected propositions against the root and the
+numerical constants before loading either implementation. The auditor imports
+with extensions disabled and private declarations available. It checks that
+each target is a theorem with one universe parameter and the required kernel
+type. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
+Two additional checks inspect the manuscript entry point in isolation before
+the combined audit. Each uses a separate process with extensions disabled.
+
+* [Import check](../scripts/check_manuscript_imports.py). Lean parses the
+  source headers and reports the actual compiled closure. Both graphs must
+  include every manuscript module and the real statement. All other imports
+  must belong to the existing trusted library inventory. This rejects paths
+  through old project helpers, even indirectly.
+* [Proof paths](Verification/ManuscriptPaths.lean). Starting at the existential
+  theorem, the checker follows constants in declaration values, including
+  opaque theorem bodies. It records paths to named steps and checks which
+  module owns each one. This is a syntactic dependency check. The mathematical
+  use of those steps also needs source review.
+
+The verifier compares hashes of the manuscript artifacts before and after
+the isolated checks and again after the combined audit. The full check retains independent replay of all project
+modules, including the real statement, both proof families, the umbrella,
+the statement checks and the generated expected propositions.
 
 The replay worker loads Mathlib and pinned NLA-lib
 `6491e7528c1b1e68e46301cde6a76ae153e8e834` from compiled dependencies.

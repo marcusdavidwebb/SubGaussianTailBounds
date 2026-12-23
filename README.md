@@ -41,6 +41,11 @@ For either quartet $(\alpha,\beta,\gamma,\delta)$ in the table below and every $
 
 ## Formalization and checking
 
+The [independent resolvent proof](MANUSCRIPT.md) follows the argument of
+Theorem 1.1 through its row-shift estimate and both barriers. It gives the
+symbolic quartet $(C_0,\sqrt{2C_0},C_0,\sqrt{C_0/2})$ for one universal
+$C_0>0$. It shares only the root statement with the numerical proofs.
+
 [MainTheoremStatement.lean](MainTheoremStatement.lean) is the authoritative root
 statement. Its definitions name propositions; they contain no proofs.
 [Canonical/Results.lean](lean/SingularValueBounds/Canonical/Results.lean) proves
@@ -49,7 +54,7 @@ sample-space universe `u`. The eight exact rational coefficients come from
 [Constants.lean](lean/SingularValueBounds/Canonical/Constants.lean); the table above
 and the TeX/PDF are generated presentations of those values.
 
-To compile the two displayed claims with Lake, install [Elan](https://github.com/leanprover/elan),
+To compile all four claims with Lake, install [Elan](https://github.com/leanprover/elan),
 then run:
 
 ```sh
@@ -64,9 +69,9 @@ dependencies and matching Mathlib artifacts. The standard workflow stores
 dependencies and build outputs in the checkout's `.lake` directory. See
 [setup](lean/README.md) for prerequisites and the external-workspace alternative.
 
-[CheckStatements.lean](lean/SingularValueBounds/CheckStatements.lean) displays
-the two exact claims and applies their proofs. Its proposition definitions are in
-the actual root statement linked above. The default Lake target is this module;
+[CheckStatements.lean](lean/SingularValueBounds/CheckStatements.lean) applies the
+two numerical results and both formulations of the manuscript theorem. Its
+proposition definitions are in the actual root statement linked above. The default Lake target is this module;
 it can also be selected explicitly with `lake build SingularValueBounds.CheckStatements`.
 Lake may reuse compiled imports and project
 artifacts; a build alone does not perform the separate audits below.
@@ -76,12 +81,14 @@ bounded build scheduler, with its own external setup described in the setup guid
 From the repository root, the stronger checks are:
 
 ```sh
-./lean/check-statements.sh  # build and audit the two exact propositions
+./lean/check-statements.sh  # build and audit the four exact propositions
 ./lean/verify.sh            # also independently replay every maintained module
 ```
 
 Both scripts build as needed and check exact types, universes, the axiom allowlist
-and input identity. The full check also checks maintained-source coverage.
+and input identity. They also check the manuscript imports in isolation and
+trace the named dependencies in its proof terms. The full check also requires
+coverage of every maintained source.
 The focused check trusts compiled imports; the full check independently replays
 maintained project modules. CI runs lightweight administration only. See
 [setup](lean/README.md) and the [contribution guide](CONTRIBUTING.md).
