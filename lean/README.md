@@ -1,14 +1,26 @@
-# Checking the Lean proof
+# Checking the Lean proofs
+
+**[Read the proof alongside the paper](../MANUSCRIPT.md)** on GitHub, or use
+the commands below to have Lean check it. The [Manuscript directory](SingularValueBounds/Manuscript/) contains the proof
+of Theorem 1.1. The [numerical proofs](../README.md#numerical-proofs-of-13-and-14)
+establish the explicit constants separately.
 
 ## First-time setup and Lake build
 
-Install [Elan](https://github.com/leanprover/elan), Git and ensure that `lake`
-is on your `PATH`. From a fresh checkout, run:
+Install [Elan](https://github.com/leanprover/elan) and Git. Use the same
+branch or commit as the guide you are reading. On GitHub you can select the
+branch, choose **Code → Download ZIP** and unpack it, or use a Git checkout.
+In the directory containing `lean-toolchain` and `lakefile.toml`, run
 
 ```sh
 lake exe cache get
-lake build
+lake build SingularValueBounds.Manuscript.Results
 ```
+
+This checks the [argument in Sections 2 and 3](../MANUSCRIPT.md#section-2).
+If you see `Build completed successfully`, Lake has checked the target,
+possibly reusing compiled imports. To include the proofs of the numerical
+constants and check all four statements, run `lake build` as well.
 
 Elan selects Lean **4.33.1** from [lean-toolchain](../lean-toolchain), installing
 it if necessary. Lake obtains the revisions in [lake-manifest.json](../lake-manifest.json)
@@ -32,7 +44,9 @@ compiled artifacts and does not perform the independent audits below.
 
 ## Additional verification
 
-From the repository root:
+After configuring the [external workspace](#environment-and-storage), run these
+commands from the repository root. The [report guide](../MANUSCRIPT.md#reading-the-verification-report)
+explains how to recognise the manuscript checks.
 
 ```sh
 ./lean/check-statements.sh
@@ -60,6 +74,12 @@ supplied `SVB_PACKAGES_DIR` must already contain the pinned packages. Lake's cac
 retrieval and builds may write compiled artifacts into that directory, so use a
 project-owned package directory rather than a dependency tree shared with another
 project.
+
+A standard checkout's `.lake/packages` is inside the source tree. The audit
+scripts require a separate package directory outside it. If you already have
+a second checkout of this project with the pinned dependencies built, you
+can set `SVB_PACKAGES_DIR` to the absolute path of that checkout's
+`.lake/packages`. The project build directories stay separate.
 
 The default external workspace is
 `~/Lean/SubGaussianTailBounds/<checkout-id>/nla-4.33.1/`, where the ID depends on

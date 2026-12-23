@@ -2,8 +2,30 @@
 
 This repository accompanies the paper *Sharp tail bounds for the extreme singular values of sub-Gaussian matrices*, by Marcus Webb and Morgan Lynch-Davies (in preparation).
 
-It supplies complete Lean proofs at explicit admissible constants. No optimality
-is claimed. Contributions may improve the argument, its checking cost or the constants.
+## Follow the proof in the paper
+
+**[Open the proof guide for Theorem 1.1](MANUSCRIPT.md)** to find a step
+by its section, lemma or equation number. Each link in the guide's **Lean**
+column opens the corresponding lines on GitHub. You can read the proofs
+without installing Lean.
+
+| In the paper | Where to look |
+|---|---|
+| [Theorem 1.1](MANUSCRIPT.md#theorem-11) · (1.1)–(1.2) | [`main`](lean/SingularValueBounds/Manuscript/Results.lean#L95) gives the four nonnegative constants. [`symbolic`](lean/SingularValueBounds/Manuscript/Results.lean#L88) expresses them in terms of a single $C_0$. |
+| [Section 2](MANUSCRIPT.md#section-2) · From Lemma 2.1 to the tails | [`of_shift_bound`](lean/SingularValueBounds/Manuscript/Results.lean#L44) combines the [lower](lean/SingularValueBounds/Manuscript/Tails.lean#L63) and [upper](lean/SingularValueBounds/Manuscript/Tails.lean#L119) barrier estimates. |
+| [Lemma 2.1](MANUSCRIPT.md#lemma-21) · (2.1)–(2.3) | [`ShiftBound`](lean/SingularValueBounds/Manuscript/Process.lean#L18) states the exponential moment bounds. [`shift_mgf`](lean/SingularValueBounds/Manuscript/Lemma.lean#L29) proves them. |
+| [Section 3](MANUSCRIPT.md#section-3) · Proof of Lemma 2.1 | The scalar estimate is [Lemma 3.1](lean/SingularValueBounds/Manuscript/Scalar.lean#L102) and the quadratic estimate is [Lemma 3.2](lean/SingularValueBounds/Manuscript/Quadratic.lean#L78). |
+
+To **check just the paper's proof** in a [configured checkout](lean/README.md#first-time-setup-and-lake-build), run
+
+```sh
+lake build SingularValueBounds.Manuscript.Results
+```
+
+The [explicit constants](#admissible-constants) in (1.3)–(1.4) come from
+[separate numerical proofs](#numerical-proofs-of-13-and-14). Both approaches use the same
+[theorem statement](MainTheoremStatement.lean). The resolvent proof above
+uses no lemmas from the numerical proofs.
 
 ## Theorem
 
@@ -41,59 +63,40 @@ For either quartet $(\alpha,\beta,\gamma,\delta)$ in the table below and every $
 
 ## Formalization and checking
 
-The [independent resolvent proof](MANUSCRIPT.md) follows the argument of
-Theorem 1.1 through its row-shift estimate and both barriers. It gives the
-symbolic quartet $(C_0,\sqrt{2C_0},C_0,\sqrt{C_0/2})$ for one universal
-$C_0>0$. It shares only the root statement with the numerical proofs.
+Follow the [Lean setup guide](lean/README.md) for the revision you are reading.
+Run the command for your chosen check from the repository root.
 
-[MainTheoremStatement.lean](MainTheoremStatement.lean) is the authoritative root
-statement. Its definitions name propositions; they contain no proofs.
-[Canonical/Results.lean](lean/SingularValueBounds/Canonical/Results.lean) proves
-`SubGaussian.Current.general.{u}` and `SubGaussian.Current.unit.{u}` for arbitrary
-sample-space universe `u`. The eight exact rational coefficients come from
-[Constants.lean](lean/SingularValueBounds/Canonical/Constants.lean); the table above
-and the TeX/PDF are generated presentations of those values.
+| What do you want to check? | Command |
+|---|---|
+| The argument of Theorem 1.1 in Sections 2 and 3 | `lake build SingularValueBounds.Manuscript.Results` |
+| The numerical bounds in (1.3) and (1.4) | `lake build SingularValueBounds.Canonical.Results` |
+| Both proofs against all four [literal statements](lean/SingularValueBounds/CheckStatements.lean) | `lake build` |
+| Exact types, universes, axioms, independence and [proof dependencies](MANUSCRIPT.md#reading-the-verification-report) | `./lean/check-statements.sh` |
+| All of the above audits plus independent kernel replay and source coverage | `./lean/verify.sh` |
 
-To compile all four claims with Lake, install [Elan](https://github.com/leanprover/elan),
-then run:
-
-```sh
-git clone https://github.com/marcusdavidwebb/SubGaussianTailBounds.git
-cd SubGaussianTailBounds
-lake exe cache get
-lake build
-```
-
-Elan selects the pinned Lean **4.33.1** toolchain; Lake fetches the pinned
-dependencies and matching Mathlib artifacts. The standard workflow stores
-dependencies and build outputs in the checkout's `.lake` directory. See
-[setup](lean/README.md) for prerequisites and the external-workspace alternative.
-
-[CheckStatements.lean](lean/SingularValueBounds/CheckStatements.lean) applies the
-two numerical results and both formulations of the manuscript theorem. Its
-proposition definitions are in the actual root statement linked above. The default Lake target is this module;
-it can also be selected explicitly with `lake build SingularValueBounds.CheckStatements`.
-Lake may reuse compiled imports and project
-artifacts; a build alone does not perform the separate audits below.
-Lake's own scheduler can use substantial memory. The focused audit below uses a
-bounded build scheduler, with its own external setup described in the setup guide.
-
-From the repository root, the stronger checks are:
-
-```sh
-./lean/check-statements.sh  # build and audit the four exact propositions
-./lean/verify.sh            # also independently replay every maintained module
-```
-
-Both scripts build as needed and check exact types, universes, the axiom allowlist
-and input identity. They also check the manuscript imports in isolation and
-trace the named dependencies in its proof terms. The full check also requires
-coverage of every maintained source.
-The focused check trusts compiled imports; the full check independently replays
-maintained project modules. CI runs lightweight administration only. See
-[setup](lean/README.md) and the [contribution guide](CONTRIBUTING.md).
+Lake can reuse compiled imports. The two audit scripts require the
+[external workspace](lean/README.md#environment-and-storage) and use a bounded
+build scheduler. The focused audit trusts compiled imports. The full audit
+replays every maintained project module. GitHub CI runs administrative checks
+only.
 
 ## Proof overview
+
+### Resolvent proof of Theorem 1.1
+
+[Section 2](MANUSCRIPT.md#section-2) constructs two barriers for the growing
+Gram matrix. [Section 3](MANUSCRIPT.md#section-3) proves the one-row estimate
+that controls each barrier update. The resulting coefficients are
+$(C_0,\sqrt{2C_0},C_0,\sqrt{C_0/2})$ for a universal $C_0>0$.
+
+### Numerical proofs of (1.3) and (1.4)
+
+[Canonical/Results.lean](lean/SingularValueBounds/Canonical/Results.lean)
+proves `SubGaussian.Current.general` and `SubGaussian.Current.unit`.
+[Constants.lean](lean/SingularValueBounds/Canonical/Constants.lean) supplies
+the exact rationals displayed in the table and the generated TeX and PDF.
+These proofs establish admissible values. They make no optimality claim.
+[Contributions](CONTRIBUTING.md) may improve the proofs, checking cost or constants.
 
 * **Unit upper.** [The upper proof](lean/SingularValueBounds/UnitUpper/UpperTails.lean)
   combines a stopped determinant, estimates of spherical averages and a
@@ -113,7 +116,7 @@ maintained project modules. CI runs lightweight administration only. See
   uses Gaussian moment recurrences and affine bounds on the lengths of
   superlevel sets to cover arbitrarily large dimensions.
 
-Both results use the measurable-row bridge in
+Both numerical results use the measurable-row bridge in
 [StatementEquivalence.lean](lean/SingularValueBounds/Canonical/StatementEquivalence.lean).
 This bridge admits the zero unit upper intercept. The historical equivalences
 there retain their strict positivity assumptions. The proofs preserve the
