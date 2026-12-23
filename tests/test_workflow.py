@@ -80,9 +80,11 @@ class WorkflowTests(unittest.TestCase):
         report = """AUDIT_MODULE SingularValueBounds.Proof
 AUDIT_TARGET SubGaussian.Current.general
 AUDIT_TARGET SubGaussian.Current.unit
+AUDIT_TARGET SubGaussian.Manuscript.symbolic
+AUDIT_TARGET SubGaussian.Manuscript.main
 AUDIT_AXIOMS [propext, Classical.choice, Quot.sound]
-AUDIT_COMPLETE 2 targets; 10 visited constants
-CANONICAL_ACCEPTANCE_COMPLETE 2 targets
+AUDIT_COMPLETE 4 targets; 10 visited constants
+CANONICAL_ACCEPTANCE_COMPLETE 4 targets
 """
         replay.validate_report(report, self.lean)
         (self.lean / "SingularValueBounds/Omitted.lean").write_text("-- omitted proof\n")

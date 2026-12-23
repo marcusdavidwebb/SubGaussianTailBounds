@@ -25,7 +25,7 @@ BUILD_SPEC.loader.exec_module(builder)
 
 @unittest.skipUnless(os.environ.get("SVB_LEAN_TEST_WORK_DIR"),
                      "Set SVB_LEAN_TEST_WORK_DIR to the existing external workspace.")
-class VerificationTests(unittest.TestCase):
+class LeanFixture(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.work = Path(os.environ["SVB_LEAN_TEST_WORK_DIR"]).resolve()
@@ -60,6 +60,8 @@ class VerificationTests(unittest.TestCase):
         result = self.run_lean("-o", str(path.with_suffix(".olean")), str(path))
         self.assertEqual(result.returncode, 0, result.stdout)
 
+
+class VerificationTests(LeanFixture):
     def test_changed_dependency_invalidates_cached_child_proof(self):
         (self.root / "lakefile.toml").write_text(
             'name = "freshness"\n[[lean_lib]]\nname = "Fixture"\n')
@@ -98,8 +100,17 @@ universe u
 noncomputable section
 def general : Prop := AcceptanceFixtures.Bound.{u} 3.84 1.58 2.35 1.50
 def unit : Prop := AcceptanceFixtures.Bound.{u} 1.32 1.12 2.32 1.42
+def symbolic : Prop := ∀ (_ : Type u), True
+def main : Prop := ∀ (_ : Type u), True
 end
 end CanonicalAcceptanceExpected
+""")
+        self.compile("SingularValueBounds.Manuscript.Results", """import AcceptanceFixtures
+namespace SubGaussian.Manuscript
+universe u
+theorem symbolic : ∀ (_ : Type u), True := fun _ => trivial
+theorem main : ∀ (_ : Type u), True := fun _ => trivial
+end SubGaussian.Manuscript
 """)
         auditor = self.root / "CanonicalAcceptanceAudit.lean"
         auditor.write_text(gate.external_audit_source(include_library=False))
@@ -134,7 +145,7 @@ end CanonicalAcceptanceExpected
                     self.assertIn(error, result.stdout)
                 else:
                     self.assertEqual(result.returncode, 0, result.stdout)
-                    self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 2 targets", result.stdout)
+                    self.assertIn("CANONICAL_ACCEPTANCE_COMPLETE 4 targets", result.stdout)
 
     def test_indirect_trust_and_split_artifacts(self):
         worker = (SOURCE / "lean/Verification/ModuleReplay.lean").read_text()
